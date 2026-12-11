@@ -25,7 +25,12 @@ export function matchPerson(name: string | null | undefined, people: Person[]): 
 export async function loadCtx(ownerId: number, referenceDate: string): Promise<ExtractCtx> {
   const people = await listPeople();
   const open = await all<Task>("SELECT * FROM tasks WHERE status='open' ORDER BY id");
-  const pending = await all<Suggestion>("SELECT * FROM suggestions WHERE owner_id=? AND status='pending'", [ownerId]);
+  // Everything proposed or added in the last 60 days, kept or not, so a rescan does not bring back reworded copies.
+  const since = new Date(Date.now() - 60 * 86_400_000).toISOString();
+  const pending = await all<Suggestion>(
+    "SELECT * FROM suggestions WHERE owner_id=? AND action='create' AND created_at >= ? ORDER BY id DESC LIMIT 150",
+    [ownerId, since],
+  );
   const done = await all<{ title: string }>("SELECT title FROM tasks WHERE status='done' ORDER BY done_at DESC LIMIT 80");
   const nameOf = new Map(people.map((p) => [p.id, p.name]));
   return {
@@ -35,6 +40,19 @@ export async function loadCtx(ownerId: number, referenceDate: string): Promise<E
     pending: pending.map((s) => ({ title: s.title, assignee_name: s.assignee_name, due_date: s.due_date })),
     referenceDate,
   };
+}
+
+const STOP = new Set(["the", "a", "an", "to", "for", "of", "and", "by", "on", "in", "with", "from", "send", "make"]);
+const words = (t: string) => new Set(t.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !STOP.has(w)));
+/** At least half of the shorter title's significant words appear in the other. */
+export function similar(a: string, b: string): boolean {
+  const [x, y] = [words(a), words(b)];
+  const small = x.size <= y.size ? x : y;
+  const big = small === x ? y : x;
+  if (!small.size) return false;
+  let shared = 0;
+  small.forEach((w) => big.has(w) && shared++);
+  return shared / small.size >= 0.5;
 }
 
 export type TaskInput = {
@@ -82,12 +100,15 @@ export async function applyExtracted(
   const taskIds: number[] = [];
   const sugIds: number[] = [];
 
+  const earlier = seen.filter((s) => s.action === "create" && s.evidence_at);
   for (const c of ex.create) {
     const title = (c.title ?? "").trim().slice(0, 200);
     if (!title || titles.has(title.toLowerCase())) continue;
-    titles.add(title.toLowerCase());
     const due = /^\d{4}-\d{2}-\d{2}$/.test(c.due_date ?? "") ? c.due_date : null;
     const at = normAt(c.evidence_at, fallbackDate);
+    // Same message, reworded title: the model saw this one before.
+    if (earlier.some((s) => s.evidence_at!.slice(0, 16) === at.slice(0, 16) && similar(s.title ?? "", title))) continue;
+    titles.add(title.toLowerCase());
     const taskId = await insertTask(ownerId, { title, notes: c.notes || null, assignee_name: c.assignee_name || null, due_date: due, evidence_at: at, source });
     await run(
       `INSERT INTO suggestions(owner_id, action, title, notes, assignee_name, due_date, task_id, evidence, evidence_at, source, status, created_at)

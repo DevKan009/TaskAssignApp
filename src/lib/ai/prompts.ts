@@ -35,7 +35,7 @@ ${open}
 Recently finished tasks (already done, do not create again):
 ${done}
 
-Pending suggestions (already proposed, do not repeat):
+Already proposed or added before, including ones people removed (do not repeat, even reworded):
 ${pending}
 
 Return JSON only.`;

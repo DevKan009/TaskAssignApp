@@ -35,8 +35,13 @@ const fromEnv = (v: string | undefined, d: string[]) => {
   const list = (v ?? "").split(",").map((s) => s.trim()).filter(Boolean);
   return list.length ? list : d;
 };
-export const textChain = () => fromEnv(process.env.GEMINI_TEXT_MODELS, TEXT_DEFAULT);
-export const audioChain = () => fromEnv(process.env.GEMINI_AUDIO_MODELS, AUDIO_DEFAULT);
+/** The old single-model GEMINI_MODEL setting still works, as the last resort of both chains. */
+const withLegacy = (list: string[]) => {
+  const old = process.env.GEMINI_MODEL?.trim();
+  return old && !list.includes(old) ? [...list, old] : list;
+};
+export const textChain = () => withLegacy(fromEnv(process.env.GEMINI_TEXT_MODELS, TEXT_DEFAULT));
+export const audioChain = () => withLegacy(fromEnv(process.env.GEMINI_AUDIO_MODELS, AUDIO_DEFAULT));
 
 type ModelRef = { id: string; label: string };
 type Catalog = { id: string; label: string; actions: string[] }[];
@@ -78,7 +83,7 @@ export async function resolveChain(entries: string[], list?: Catalog): Promise<M
     const s = slug(e);
     if (!cat.length) {
       const id = /^gemma-/.test(s) && !/-it$/.test(s) ? `${s}-it` : s;
-      out.push({ id, label: e });
+      if (!out.some((o) => o.id === id)) out.push({ id, label: e });
       continue;
     }
     const usable = cat.filter((m) => !m.actions.length || m.actions.includes("generateContent"));
@@ -88,6 +93,8 @@ export async function resolveChain(entries: string[], list?: Catalog): Promise<M
       usable.find((m) => m.id === `${s}-it`) ??
       usable.find((m) => slug(m.label).startsWith(s) || m.id.startsWith(s));
     if (hit && !out.some((o) => o.id === hit.id)) out.push({ id: hit.id, label: hit.label });
+    // An exact API id (no spaces) the list does not show is still tried; a wrong one costs one 404.
+    else if (!hit && !/\s/.test(e) && !out.some((o) => o.id === e)) out.push({ id: e, label: e });
   }
   return out;
 }

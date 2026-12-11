@@ -5,7 +5,7 @@ primary_target: "src/app/page.tsx"
 related_targets: []
 ---
 
-Scope: Daybook app shell — Calendar (/), Tasks, Inbox, Log, Settings. Mode: operate. Code-led.
+Scope: Taskpilot app shell — Calendar (/), Tasks, Inbox, Log, Settings. Mode: operate. Code-led.
 
 ## Direction contract
 THESIS: A month you can account for at a glance. Refuses the category default of colourful event chips and per-day badges; the day is a quiet cell, the month carries the numbers.
