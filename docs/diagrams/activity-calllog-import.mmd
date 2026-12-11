@@ -1,0 +1,20 @@
+flowchart TD
+  S(["Start"]) --> A["On /log: Import call log (CSV), choose file (ImportCallLog)"]
+  A --> B["parseCallLog: parseCsv handles quoted fields"]
+  B --> C["Detect columns, case-insensitive: date or datetime, time, type or direction, duration, name, number"]
+  C --> D{"Date and direction columns found, rows parsed?"}
+  D -- "no" --> X["Error: could not find calls in that file"]
+  D -- "yes" --> E["Normalise date, direction, duration (seconds or mm:ss, h:mm:ss)"]
+  E --> F["Preview table"]
+  F --> G["For each distinct contact name or number: default Ignore"]
+  G --> H{"First name matches a Taskpilot person?"}
+  H -- "yes" --> H1["Pre-select that person"]
+  H -- "no" --> H2["Stay on Ignore"]
+  H1 --> I["User adjusts mapping"]
+  H2 --> I
+  I --> J["Click import: build rows for mapped contacts only"]
+  J --> K["id = sha1(owner | at | direction | duration), text = Incoming call, 3 min or Missed call"]
+  K --> L["importCallLogAction in batches of 500: INSERT OR IGNORE into messages kind call"]
+  L --> M["Report: Imported N calls (M already there)"]
+  M --> Z(["End"])
+  X --> Z

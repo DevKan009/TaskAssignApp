@@ -1,0 +1,23 @@
+flowchart TD
+  S(["Start"]) --> A["Open the day in the day panel"]
+  A --> B["Expand Day options, last section of the panel"]
+  B --> C{"Logged in as employer?"}
+  C -- "yes" --> C1["Person select shown: any person"]
+  C -- "no" --> C2["Target is the logged-in person"]
+  C1 --> D
+  C2 --> D["Press and hold Mark absent<br/>pointer down, or Space or Enter"]
+  D --> E["Fill animation runs for 1.5 s"]
+  E --> F{"Released, left button or lost focus before 1.5 s?"}
+  F -- "yes" --> G["Timer cancelled, nothing changes"]
+  F -- "no" --> H["setAbsentAction(personId, date, absent)"]
+  H --> I{"Employer, or own record?"}
+  I -- "no" --> J["Error: You can only mark your own absence"]
+  I -- "yes" --> K{"absent true?"}
+  K -- "yes" --> L["INSERT OR IGNORE into absences"]
+  K -- "no" --> M["DELETE from absences"]
+  L --> N["revalidatePath: cell shows hatch and the word Absent"]
+  M --> N2["revalidatePath: hatch removed"]
+  G --> Z(["End"])
+  J --> Z
+  N --> Z
+  N2 --> Z

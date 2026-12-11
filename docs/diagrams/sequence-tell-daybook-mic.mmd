@@ -1,0 +1,33 @@
+sequenceDiagram
+  autonumber
+  actor U as User
+  participant TD as TellTaskpilot (client)
+  participant MR as MediaRecorder
+  participant RT as /api/ai/capture
+  participant GM as gemini.extractFromAudio
+  participant GA as Gemini API
+  participant SG as suggestions.ts
+  participant DB as db (libSQL)
+  U->>TD: click Record
+  TD->>MR: getUserMedia, pick first supported type, start(1000)
+  MR-->>TD: data chunks, auto-stop near 4 MB
+  U->>TD: Stop
+  MR-->>TD: audio blob and mime
+  U->>TD: Find tasks
+  TD->>RT: POST FormData { audio, mime, date }
+  RT->>RT: getMe(), aiEnabled(), size over 4 MB gives 413
+  RT->>SG: loadCtx(owner, reference date)
+  SG->>DB: people, open tasks, pending
+  RT->>GM: extractFromAudio(bytes, mime, ctx)
+  GM->>GA: generateContent: audio inlineData plus redacted context, JSON schema
+  GA-->>GM: { create, complete }
+  GM-->>RT: Extracted
+  RT->>SG: storeExtracted(owner, ex, "voice", ref)
+  SG->>DB: INSERT suggestions (pending)
+  RT-->>TD: { suggestions, titles }
+  alt in the day panel (inline)
+    TD-->>U: SuggestionRows under the box
+  else on /inbox
+    TD->>TD: router.refresh()
+    TD-->>U: Suggested list
+  end

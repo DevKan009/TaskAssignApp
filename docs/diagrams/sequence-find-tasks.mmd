@@ -1,0 +1,33 @@
+sequenceDiagram
+  autonumber
+  actor U as User
+  participant UI as FindTasks (Inbox UI)
+  participant RT as /api/ai/extract
+  participant DB as db (libSQL)
+  participant SG as suggestions.ts
+  participant GM as gemini.extractFromLines
+  participant RD as redact.ts
+  participant GA as Gemini API
+  U->>UI: Find tasks in chat (range)
+  UI->>RT: POST { range }
+  Note over RT: a body with { callId } takes the call-transcript variant instead (see sequence-call-recording)
+  RT->>RT: getMe(), aiEnabled()
+  RT->>DB: read meta last_scan (if range = since)
+  RT->>DB: SELECT messages for owner in range
+  RT->>RT: format lines [date time] Author: text, voice uses transcript
+  loop chunks of 600 lines
+    RT->>SG: loadCtx(owner, today)
+    SG->>DB: people, open tasks, pending suggestions
+    RT->>GM: extractFromLines(lines, ctx)
+    GM->>RD: redact each line and context titles
+    RD-->>GM: redacted text
+    GM->>GA: generateContent (JSON schema)
+    GA-->>GM: { create, complete }
+    GM-->>RT: Extracted
+    RT->>SG: storeExtracted(owner, ex, "whatsapp", today)
+    SG->>DB: INSERT suggestions (pending), dedupe by title
+  end
+  RT->>DB: upsert meta last_scan
+  RT-->>UI: { count, scanned }
+  UI->>UI: router.refresh()
+  UI-->>U: Suggested list (SuggestionList)

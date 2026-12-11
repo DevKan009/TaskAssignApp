@@ -1,0 +1,34 @@
+sequenceDiagram
+  autonumber
+  actor U as Browser
+  participant PX as proxy.ts
+  participant LP as /login page.tsx
+  participant LA as loginAction (actions.ts)
+  participant CK as Cookies
+  participant SP as selectPersonAction
+  participant PG as page "/" (via (app)/layout)
+  U->>PX: GET /
+  PX-->>U: no valid db_auth and db_who, redirect to /login
+  U->>LP: GET /login (excluded from proxy matcher)
+  LP-->>U: passcode form
+  U->>LA: POST passcode
+  LA->>LA: compare with getPasscode()
+  alt wrong passcode
+    LA-->>U: redirect /login?error=1
+  else correct
+    LA->>CK: set db_auth = authToken() (httpOnly, 180 days)
+    LA-->>U: redirect /login
+    U->>LP: GET /login
+    LP->>CK: read db_auth, compare with authToken()
+    LP-->>U: name buttons from listPeople()
+    U->>SP: POST person id
+    SP->>SP: isAuthed(), getPerson(id)
+    SP->>CK: set db_who = person id
+    SP-->>U: redirect /
+    U->>PX: GET /
+    PX->>CK: read db_auth and db_who
+    PX->>PX: db_auth equals authToken()?
+    PX->>PG: NextResponse.next()
+    PG->>PG: getMe(), else redirect /login
+    PG-->>U: calendar page
+  end

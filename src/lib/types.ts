@@ -1,0 +1,47 @@
+export type Role = "employer" | "employee";
+export type Person = { id: number; name: string; role: Role; created_at: string | null };
+export type TaskSource = "manual" | "whatsapp" | "voice" | "text";
+export type Task = {
+  id: number;
+  title: string;
+  notes: string | null;
+  assignee_id: number | null;
+  created_by: number | null;
+  due_date: string | null;
+  status: "open" | "done";
+  done_at: string | null;
+  done_by: number | null;
+  given_on: string;
+  source: TaskSource;
+  source_ref: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+};
+export type Holiday = { id: number; date: string; name: string; kind: "gazetted" | "state" | "restricted" | "company" };
+export type Absence = { id: number; person_id: number; date: string; note: string | null };
+export type Message = {
+  id: string;
+  owner_id: number;
+  at: string;
+  date: string;
+  author: string | null;
+  text: string | null;
+  kind: "text" | "voice" | "media" | "call" | "system";
+  attachment: string | null;
+  transcript: string | null;
+};
+export type Suggestion = {
+  id: number;
+  owner_id: number;
+  action: "create" | "complete";
+  title: string | null;
+  notes: string | null;
+  assignee_name: string | null;
+  due_date: string | null;
+  task_id: number | null;
+  evidence: string | null;
+  evidence_at: string | null;
+  source: string | null;
+  status: "pending" | "accepted" | "dismissed";
+  created_at: string | null;
+};

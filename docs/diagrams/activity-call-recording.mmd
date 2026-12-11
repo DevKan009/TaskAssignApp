@@ -1,0 +1,24 @@
+flowchart TD
+  S(["Start"]) --> A{"Source?"}
+  A -- "Add call recording" --> B["Pick audio file, participants and time (CallTools)"]
+  A -- "Record a call (desktop)" --> C["RecorderProvider: getDisplayMedia plus mic mixed, MediaRecorder, auto-stop at 45 min"]
+  C --> C2["Stop: blob, time = start time"]
+  B --> D
+  C2 --> D["runCallPipeline: toSpeechChunks decodes to 16 kHz mono"]
+  D --> E{"Longer than 45 min?"}
+  E -- "yes" --> X["Reject: calls longer than 45 minutes are not supported"]
+  E -- "no" --> F["Cut 120 s chunks, 2 s overlap, 16-bit PCM WAV"]
+  F --> F2["createCallRecordingAction inserts call row, empty transcript"]
+  F2 --> G["Chunk i: POST /api/ai/call-chunk with callId, index, total, participants, previousTail"]
+  G --> H["gemini.transcribeCall, append [mm:ss] Speaker: text at offset_sec + index x 118"]
+  H --> I{"More chunks?"}
+  I -- "yes" --> J{"Cancelled?"}
+  J -- "no, Transcribing part n of N" --> G
+  J -- "yes" --> Y["discardCallAction removes the partial call"]
+  I -- "no" --> K["Call row holds the full transcript, audio not stored"]
+  K --> L["Button: Find tasks in this call (FindCallTasks)"]
+  L --> M["POST /api/ai/extract with callId"]
+  M --> N["Suggestions returned inline as SuggestionRows"]
+  N --> Z(["End"])
+  X --> Z
+  Y --> Z

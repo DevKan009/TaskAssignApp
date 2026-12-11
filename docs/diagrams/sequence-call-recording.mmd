@@ -1,0 +1,43 @@
+sequenceDiagram
+  autonumber
+  actor U as User
+  participant UI as CallTools or RecorderProvider
+  participant PL as runCallPipeline (lib/audio)
+  participant TC as toSpeechChunks
+  participant CA as createCallRecordingAction
+  participant RT as /api/ai/call-chunk
+  participant GM as gemini.transcribeCall
+  participant GA as Gemini API
+  participant DB as db (libSQL, messages)
+  participant FC as FindCallTasks
+  participant EX as /api/ai/extract { callId }
+  U->>UI: pick audio file, or stop a live recording
+  UI->>PL: runCallPipeline({ blob, at, participants, author, signal })
+  PL->>TC: toSpeechChunks(blob)
+  TC->>TC: decode to 16 kHz mono, reject over 45 min
+  TC-->>PL: 120 s WAV chunks, 2 s overlap
+  PL->>CA: createCallRecordingAction({ id call-uuid, at, author, minutes, filename })
+  CA->>DB: INSERT messages kind call, transcript empty
+  loop each chunk, sequential, cancellable
+    PL->>RT: POST FormData { wav, callId, index, total, participants, previousTail }
+    RT->>RT: getMe(), aiEnabled(), size cap 4 MB
+    RT->>DB: SELECT call row for owner
+    RT->>GM: transcribeCall(wav, { participants, previousTail })
+    GM->>GA: generateContent: audio wav plus speaker-label prompt, JSON schema
+    GA-->>GM: { lines: [ { speaker, text, offset_sec } ] }
+    GM-->>RT: lines
+    RT->>DB: UPDATE transcript, lines as [mm:ss] Speaker: text, offset + index x 118
+    RT-->>PL: { ok, lines }
+    PL-->>UI: Transcribing part n of N
+  end
+  PL-->>UI: call id
+  Note over PL,DB: on cancel, discardCallAction deletes the partial call row
+  U->>FC: Find tasks in this call
+  FC->>EX: POST { callId }
+  EX->>DB: SELECT call row, transcript
+  EX->>EX: rebuild lines [date time] text from [mm:ss] offsets
+  EX->>GA: via extractFromLines: redacted lines, JSON schema
+  GA-->>EX: { create, complete }
+  EX->>DB: INSERT suggestions (source voice)
+  EX-->>FC: { suggestions, titles, count }
+  FC-->>U: SuggestionRows inline

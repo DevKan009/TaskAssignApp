@@ -1,0 +1,31 @@
+flowchart TD
+  S(["Start"]) --> A["Phone: WhatsApp, Export chat, Include media"]
+  A --> B["Upload .txt or .zip on /inbox (ImportChat)"]
+  B --> C["readChatFile: jszip unzip in the browser"]
+  C --> D["parseChat: whatsapp-chat-parser, classify text, voice, media, call, system, sha1 ids"]
+  D --> E{"Any messages found?"}
+  E -- "no" --> X1["Error: export the chat again"]
+  E -- "yes" --> F["POST /api/messages/known in batches of 5000 ids"]
+  F --> G["Preview: chat name, date range, total, new count, voice notes"]
+  G --> H["Click Import N new messages"]
+  H --> I["startImportAction creates imports row"]
+  I --> J["importBatchAction, 500 per batch, INSERT OR IGNORE"]
+  J --> K{"More batches?"}
+  K -- "yes" --> J
+  K -- "no" --> L{"Voice notes in the zip?"}
+  L -- "yes" --> M["Transcribe loop: one file at a time to /api/ai/transcribe<br/>skip files over 4 MB"]
+  L -- "no" --> N
+  M --> N["Find tasks in chat: POST /api/ai/extract with range"]
+  N --> O["Format lines, redact, chunks of 600"]
+  O --> P["Gemini extractFromLines"]
+  P --> Q["storeExtracted: dedupe, insert pending suggestions"]
+  Q --> R["Review list: Suggested"]
+  R --> T{"Per suggestion"}
+  T -- "Accept" --> T1["Insert task or mark task done"]
+  T -- "Edit" --> T2["Edit fields, then Accept"]
+  T -- "Dismiss" --> T3["status = dismissed"]
+  T2 --> T1
+  T1 --> V{"More pending?"}
+  T3 --> V
+  V -- "yes" --> T
+  V -- "no" --> Z(["End"])

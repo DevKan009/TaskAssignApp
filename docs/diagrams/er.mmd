@@ -1,0 +1,86 @@
+erDiagram
+  people ||--o{ tasks : "assignee_id"
+  people ||--o{ tasks : "created_by"
+  people |o--o{ tasks : "done_by"
+  people ||--o{ absences : "person_id"
+  people ||--o{ messages : "owner_id"
+  people ||--o{ imports : "owner_id"
+  people ||--o{ suggestions : "owner_id"
+  imports ||--o{ messages : "import_id"
+  tasks |o--o{ suggestions : "task_id"
+  people {
+    INTEGER id PK
+    TEXT name
+    TEXT role "employer or employee"
+    TEXT created_at
+  }
+  tasks {
+    INTEGER id PK
+    TEXT title
+    TEXT notes
+    INTEGER assignee_id
+    INTEGER created_by
+    TEXT due_date
+    TEXT status "open or done"
+    TEXT done_at
+    INTEGER done_by
+    TEXT given_on
+    TEXT source "manual whatsapp voice text"
+    TEXT source_ref
+    TEXT created_at
+    TEXT updated_at
+  }
+  holidays {
+    INTEGER id PK
+    TEXT date
+    TEXT name
+    TEXT kind "gazetted restricted company"
+  }
+  absences {
+    INTEGER id PK
+    INTEGER person_id "UNIQUE with date"
+    TEXT date
+    TEXT note
+    TEXT created_at
+  }
+  meta {
+    TEXT key PK
+    TEXT value
+  }
+  messages {
+    TEXT id PK "sha1 or call-uuid"
+    INTEGER owner_id
+    TEXT at
+    TEXT date
+    TEXT author
+    TEXT text
+    TEXT kind "text voice media call system"
+    TEXT attachment
+    TEXT transcript
+    INTEGER import_id
+  }
+  imports {
+    INTEGER id PK
+    INTEGER owner_id
+    TEXT filename
+    TEXT chat_name
+    TEXT first_at
+    TEXT last_at
+    INTEGER added
+    TEXT created_at
+  }
+  suggestions {
+    INTEGER id PK
+    INTEGER owner_id
+    TEXT action "create or complete"
+    TEXT title
+    TEXT notes
+    TEXT assignee_name
+    TEXT due_date
+    INTEGER task_id
+    TEXT evidence
+    TEXT evidence_at
+    TEXT source
+    TEXT status "pending accepted dismissed"
+    TEXT created_at
+  }

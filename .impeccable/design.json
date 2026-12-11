@@ -1,0 +1,419 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T09:16:59.897Z",
+  "title": "Design System: Taskpilot",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Sage Ground",
+        "canonical": "#eceee8",
+        "tonalRamp": [
+          "#222824",
+          "#3e443f",
+          "#5b5f5b",
+          "#777b76",
+          "#939792",
+          "#afb3ad",
+          "#cccec9",
+          "#eceee8"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Paper Surface",
+        "canonical": "#f7f8f4",
+        "tonalRamp": [
+          "#232824",
+          "#404541",
+          "#5e635f",
+          "#7c807c",
+          "#999d99",
+          "#b7bab6",
+          "#d5d7d3",
+          "#f7f8f4"
+        ]
+      },
+      "surface-2": {
+        "role": "neutral",
+        "displayName": "Recessed Sage",
+        "canonical": "#e3e6de",
+        "tonalRamp": [
+          "#222824",
+          "#3d423e",
+          "#585d58",
+          "#737872",
+          "#8e928c",
+          "#a9ada6",
+          "#c4c7c0",
+          "#e3e6de"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#d2d6cc",
+        "tonalRamp": [
+          "#212723",
+          "#3a403b",
+          "#535852",
+          "#6c716a",
+          "#848982",
+          "#9da299",
+          "#b6bab1",
+          "#d2d6cc"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Forest Ink",
+        "canonical": "#1c221e",
+        "tonalRamp": [
+          "#111512",
+          "#151916",
+          "#181e1a",
+          "#1c221e",
+          "#4c514e",
+          "#7d817d",
+          "#adb0ad",
+          "#dee0dc"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#56615a",
+        "tonalRamp": [
+          "#1f2421",
+          "#323934",
+          "#444d47",
+          "#56615a",
+          "#7a837d",
+          "#9ea49f",
+          "#c2c6c2",
+          "#e5e8e4"
+        ]
+      },
+      "shell": {
+        "role": "neutral",
+        "displayName": "Forest Shell",
+        "canonical": "#26332b",
+        "tonalRamp": [
+          "#131915",
+          "#1a221d",
+          "#202a24",
+          "#26332b",
+          "#545f58",
+          "#838a85",
+          "#b1b6b1",
+          "#dfe2de"
+        ]
+      },
+      "shell-ink": {
+        "role": "neutral",
+        "displayName": "Shell Ink",
+        "canonical": "#e9ede6",
+        "tonalRamp": [
+          "#222824",
+          "#3e443f",
+          "#5a5f5a",
+          "#767b75",
+          "#919691",
+          "#adb2ac",
+          "#c9cdc7",
+          "#e9ede6"
+        ]
+      },
+      "amethyst-dot": {
+        "role": "primary",
+        "displayName": "Muted Amethyst",
+        "canonical": "#7a5c8e",
+        "tonalRamp": [
+          "#28232e",
+          "#44364e",
+          "#5f496e",
+          "#7a5c8e",
+          "#967fa5",
+          "#b2a2bd",
+          "#cec4d4",
+          "#eae7eb"
+        ]
+      },
+      "sage-done": {
+        "role": "secondary",
+        "displayName": "Sage Done",
+        "canonical": "#dce7d2",
+        "tonalRamp": [
+          "#222823",
+          "#3c433c",
+          "#565d54",
+          "#70786d",
+          "#8a9385",
+          "#a4ae9e",
+          "#bec8b6",
+          "#dce7d2"
+        ]
+      },
+      "sage-done-ink": {
+        "role": "secondary",
+        "displayName": "Done Green",
+        "canonical": "#3f6a3e",
+        "tonalRamp": [
+          "#1a271a",
+          "#263d26",
+          "#335432",
+          "#3f6a3e",
+          "#688a67",
+          "#91a98f",
+          "#bac9b8",
+          "#e2e9e1"
+        ]
+      },
+      "turmeric-holiday": {
+        "role": "secondary",
+        "displayName": "Turmeric Holiday",
+        "canonical": "#f1e5c8",
+        "tonalRamp": [
+          "#222823",
+          "#3f423a",
+          "#5c5d51",
+          "#797768",
+          "#96927f",
+          "#b3ac96",
+          "#d0c7ae",
+          "#f1e5c8"
+        ]
+      },
+      "turmeric-holiday-ink": {
+        "role": "secondary",
+        "displayName": "Turmeric Ink",
+        "canonical": "#8a5f12",
+        "tonalRamp": [
+          "#2c240f",
+          "#4c3810",
+          "#6b4b11",
+          "#8a5f12",
+          "#a38144",
+          "#bba376",
+          "#d4c5a9",
+          "#ece8db"
+        ]
+      },
+      "clay-overdue": {
+        "role": "tertiary",
+        "displayName": "Clay Overdue",
+        "canonical": "#a4553a",
+        "tonalRamp": [
+          "#332119",
+          "#593324",
+          "#7e442f",
+          "#a4553a",
+          "#b77964",
+          "#ca9e8d",
+          "#ddc2b7",
+          "#f0e6e0"
+        ]
+      },
+      "slate-convo": {
+        "role": "tertiary",
+        "displayName": "Slate Conversation",
+        "canonical": "#4c6a85",
+        "tonalRamp": [
+          "#1d272c",
+          "#2d3d4a",
+          "#3c5467",
+          "#4c6a85",
+          "#728a9e",
+          "#98a9b7",
+          "#bec9d1",
+          "#e4e9ea"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "title": {
+        "displayName": "Title",
+        "purpose": "Page headings on Tasks, Inbox, Settings, Login."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Month name, strip figures, day-panel date."
+      },
+      "subhead": {
+        "displayName": "Subhead",
+        "purpose": "Panel section headings and app name."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Task titles, fields, buttons, nav links."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Weekday headers, strip captions, holiday names, provenance."
+      }
+    },
+    "shadows": [
+      {
+        "name": "selected-ring",
+        "value": "inset 0 0 0 1.5px var(--ink)",
+        "purpose": "Selected calendar day; a border, not elevation. No drop shadows exist."
+      },
+      {
+        "name": "dot-done-ring",
+        "value": "inset 0 0 0 1.5px var(--dot)",
+        "purpose": "Hollow amethyst dot for a completed task."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-150",
+        "value": "150ms ease-out",
+        "purpose": "Buttons, fields, nav colour."
+      },
+      {
+        "name": "ease-out-180",
+        "value": "180ms ease-out",
+        "purpose": "Checkbox fill and check glyph."
+      },
+      {
+        "name": "ease-out-200",
+        "value": "200ms ease-out",
+        "purpose": "Calendar cell background."
+      },
+      {
+        "name": "hold-fill",
+        "value": "1.5s linear",
+        "purpose": "Clay fill while holding the Mark absent button."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Solid ink action: Save, Add task.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Save</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:4px 14px;border-radius:6px;font:500 14px/1.45 var(--font-public-sans),system-ui,sans-serif;border:1px solid #d2d6cc;background:#f7f8f4;color:#1c221e;cursor:pointer;transition:background-color 150ms ease-out,border-color 150ms ease-out}.ds-btn:hover{background:#e3e6de}.ds-btn:focus-visible{outline:2px solid #7a5c8e;outline-offset:2px}.ds-btn-primary{background:#1c221e;color:#f7f8f4;border-color:#1c221e}.ds-btn-primary:hover{background:#1c221e;opacity:.88}"
+    },
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button-default",
+      "description": "Secondary action on a panel: Cancel.",
+      "html": "<button class=\"ds-btn\">Cancel</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:4px 14px;border-radius:6px;font:500 14px/1.45 system-ui,sans-serif;border:1px solid #d2d6cc;background:#f7f8f4;color:#1c221e;cursor:pointer;transition:background-color 150ms ease-out}.ds-btn:hover{background:#e3e6de}.ds-btn:focus-visible{outline:2px solid #7a5c8e;outline-offset:2px}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Recessed text input with hairline border.",
+      "html": "<input class=\"ds-field\" placeholder=\"Add a task\" />",
+      "css": ".ds-field{background:#e3e6de;border:1px solid #d2d6cc;border-radius:6px;padding:6px 10px;font:14px/1.45 system-ui,sans-serif;color:#1c221e;min-height:32px;transition:border-color 150ms ease-out}.ds-field::placeholder{color:#56615a}.ds-field:hover{border-color:#56615a}.ds-field:focus-visible{outline:2px solid #7a5c8e;outline-offset:2px}"
+    },
+    {
+      "name": "Top Navigation",
+      "kind": "nav",
+      "refersTo": "shell-bar",
+      "description": "Forest shell bar with amethyst underline on the active link.",
+      "html": "<nav class=\"ds-nav\"><span class=\"ds-brand\">Taskpilot</span><a class=\"ds-link ds-active\" href=\"#\">Calendar</a><a class=\"ds-link\" href=\"#\">Tasks</a><a class=\"ds-link\" href=\"#\">Inbox</a></nav>",
+      "css": ".ds-nav{display:flex;align-items:stretch;gap:20px;height:48px;padding:0 16px;background:#26332b;color:#e9ede6;font:14px system-ui,sans-serif}.ds-brand{align-self:center;font-weight:600;margin-right:12px}.ds-link{display:flex;align-items:center;padding-top:2px;border-bottom:2px solid transparent;color:rgba(233,237,230,.7);text-decoration:none;transition:color 150ms ease-out}.ds-link:hover{color:#e9ede6}.ds-active{color:#e9ede6;font-weight:500;border-bottom-color:#7a5c8e}"
+    },
+    {
+      "name": "Month Strip",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "Ruled segmented header: month nav then label-over-figure segments.",
+      "html": "<div class=\"ds-strip\"><div class=\"ds-seg ds-nav-seg\"><b>March 2026</b></div><div class=\"ds-seg\"><span>Given</span><b>14</b></div><div class=\"ds-seg\"><span>Done</span><b>9</b></div><div class=\"ds-seg\"><span>Open</span><b>5</b></div><div class=\"ds-seg\"><span>Holidays</span><b>2</b></div></div>",
+      "css": ".ds-strip{display:flex;background:#f7f8f4;border:1px solid #d2d6cc;border-radius:8px;font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#1c221e}.ds-seg{display:flex;flex-direction:column;justify-content:center;padding:8px 16px;border-right:1px solid #d2d6cc}.ds-seg:last-child{border-right:0}.ds-seg span{font-size:12px;color:#56615a;line-height:1.25}.ds-seg b{font-size:20px;font-weight:600;line-height:1.25}.ds-nav-seg{flex-direction:row}"
+    },
+    {
+      "name": "Calendar Cell: Done",
+      "kind": "custom",
+      "refersTo": "cell-done",
+      "description": "A day where a task was completed: sage wash, green numeral, amethyst dots.",
+      "html": "<button class=\"ds-cell\"><span class=\"ds-num\">12</span><span class=\"ds-dots\"><i class=\"ds-dot\"></i><i class=\"ds-dot ds-dot-done\"></i></span></button>",
+      "css": ".ds-cell{position:relative;display:flex;flex-direction:column;align-items:flex-start;width:120px;min-height:104px;padding:8px;border:0;background:#dce7d2;cursor:pointer;font-family:system-ui,sans-serif}.ds-cell:focus-visible{outline:2px solid #7a5c8e;outline-offset:-2px}.ds-num{display:inline-grid;place-items:center;height:24px;min-width:24px;padding:0 6px;border-radius:999px;font-size:13px;font-weight:500;line-height:1;color:#3f6a3e}.ds-dots{margin-top:auto;display:flex;gap:4px}.ds-dot{width:6px;height:6px;border-radius:999px;background:#7a5c8e}.ds-dot-done{background:transparent;box-shadow:inset 0 0 0 1.5px #7a5c8e}"
+    },
+    {
+      "name": "Calendar Cell: Holiday",
+      "kind": "custom",
+      "refersTo": "cell-holiday",
+      "description": "Holiday wash with turmeric name; today's numeral is an ink pill.",
+      "html": "<button class=\"ds-cell\"><span class=\"ds-num\">26</span><span class=\"ds-hol\">Republic Day</span></button>",
+      "css": ".ds-cell{display:flex;flex-direction:column;align-items:flex-start;width:120px;min-height:104px;padding:8px;border:0;background:#f1e5c8;cursor:pointer;font-family:system-ui,sans-serif}.ds-cell:hover{background:#f1e5c8}.ds-cell:focus-visible{outline:2px solid #7a5c8e;outline-offset:-2px}.ds-num{display:inline-grid;place-items:center;height:24px;min-width:24px;padding:0 6px;border-radius:999px;font-size:13px;font-weight:600;line-height:1;background:#1c221e;color:#f7f8f4}.ds-hol{margin-top:2px;font-size:12px;line-height:1.25;color:#8a5f12}"
+    },
+    {
+      "name": "Task Row",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "Checkbox, truncated title, due date, initials disc.",
+      "html": "<div class=\"ds-task\"><button class=\"ds-check\" role=\"checkbox\" aria-checked=\"true\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6 9 17l-5-5\"/></svg></button><span class=\"ds-title\">Send invoice to client</span><span class=\"ds-due\">12 Mar</span><span class=\"ds-init\">KS</span></div>",
+      "css": ".ds-task{display:flex;align-items:center;gap:12px;min-height:44px;padding:10px 12px;border-bottom:1px solid #d2d6cc;background:#f7f8f4;font-family:system-ui,sans-serif;color:#1c221e}.ds-check{width:20px;height:20px;flex:none;border-radius:999px;border:1.5px solid #3f6a3e;background:#3f6a3e;color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color 180ms ease-out,border-color 180ms ease-out}.ds-check:focus-visible{outline:2px solid #7a5c8e;outline-offset:2px}.ds-title{flex:1;min-width:0;font-size:14px;font-weight:500;color:#56615a;text-decoration:line-through;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ds-due{font-size:14px;color:#56615a}.ds-init{width:22px;height:22px;border-radius:999px;background:#e3e6de;font-size:11px;font-weight:500;display:inline-flex;align-items:center;justify-content:center}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Reservation Chart",
+    "overview": "Taskpilot is a ruled, labelled ledger for a month of work. A deep-forest bar sits over a pale sage-grey ground; everything else is near-white cells and panels separated by 1px hairlines. The month carries the numbers (Given, Done, Open, Overdue, Absent, Holidays) in a segmented strip; each day is a quiet cell. Per-day counts are never shown, and a day's only task mark is a small amethyst dot.\n\nThe density is compact and tabular: Public Sans at small sizes, tabular figures everywhere, 32px controls, 6-8px corners. Status is carried by a few earthy tints (sage for done, turmeric for holidays, clay for overdue) that wash a surface or colour a numeral. Nothing is loud and nothing is decorative.",
+    "keyCharacteristics": [
+      "Ruled and flat: 1px `line` hairlines and tonal surfaces do all the separating; no shadows.",
+      "One typeface, three weights (400, 500, 600), tabular figures on the whole page.",
+      "Status as quiet wash or tint, never a badge or colour chip.",
+      "Calendar left, 360px day panel right at 1024px and above; bottom tab bar under 640px.",
+      "Automatic dark mode through `prefers-color-scheme`, same roles, re-tuned values."
+    ],
+    "rules": [
+      {
+        "name": "The One Mark Rule",
+        "body": "A calendar day carries at most one kind of task mark: the amethyst dot. Status lives in the cell wash or the dot's ring, never in a second mark or a count.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tint Is a Meaning Rule",
+        "body": "Sage means done, turmeric means holiday, clay means overdue or destructive, slate means conversation. A tint is never reused as decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "`font-variant-numeric: tabular-nums` is set on `body`; every figure in the product aligns.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sentence Case Rule",
+        "body": "Labels are sentence case at their natural size. No uppercase, no letter-spaced captions.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Rule",
+        "body": "Surfaces stay flat at rest and on hover; hover shifts the tone to Recessed Sage and nothing lifts.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do separate surfaces with 1px `line` hairlines and tonal steps (Ground, Surface, Recessed Sage).",
+      "Do keep amethyst for task dots, the focus ring and active-nav marks only.",
+      "Do express day status as a cell wash or hatch (sage done, turmeric holiday, hatch absent) and put numbers in the month strip.",
+      "Do use 6px radius for controls and 8px for panels; round only checkboxes, dots, numerals and initials.",
+      "Do keep type to Public Sans at 400, 500 and 600 with tabular figures.",
+      "Do include a dark-mode value for every new colour token, mirroring the existing role."
+    ],
+    "donts": [
+      "Don't add per-day counts, colourful event chips or per-day badges to calendar cells.",
+      "Don't introduce drop shadows or lifted hover states.",
+      "Don't use a second accent hue for tasks; tints are reserved for done, holiday, overdue and conversation.",
+      "Don't mark a task differently according to who created it.",
+      "Don't add uppercase or letter-spaced captions; labels are sentence case."
+    ]
+  }
+}

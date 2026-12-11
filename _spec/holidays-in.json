@@ -1,0 +1,342 @@
+[
+ {
+  "date": "2026-09-14",
+  "name": "Ganesh Chaturthi",
+  "kind": "gazetted"
+ },
+ {
+  "date": "2026-10-02",
+  "name": "Gandhi Jayanti",
+  "kind": "gazetted"
+ },
+ {
+  "date": "2026-10-18",
+  "name": "Maha Saptami",
+  "kind": "restricted"
+ },
+ {
+  "date": "2026-10-19",
+  "name": "Durga Ashtami (Maha Ashtami)",
+  "kind": "restricted"
+ },
+ {
+  "date": "2026-10-20",
+  "name": "Dussehra (Vijayadashami)",
+  "kind": "gazetted"
+ },
+ {
+  "date": "2026-10-26",
+  "name": "Maharishi Valmiki Jayanti",
+  "kind": "gazetted"
+ },
+ {
+  "date": "2026-10-29",
+  "name": "Karwa Chauth",
+  "kind": "restricted"
+ },
+ {
+  "date": "2026-11-08",
+  "name": "Diwali (Lakshmi Puja)",
+  "kind": "gazetted"
+ },
+ {
+  "date": "2026-11-08",
+  "name": "Naraka Chaturdashi",
+  "kind": "restricted"
+ },
+ {
+  "date": "2026-11-09",
+  "name": "Govardhan Puja (holiday date)",
+  "kind": "gazetted"
+ },
+ {
+  "date": "2026-11-11",
+  "name": "Bhai Dooj",
+  "kind": "gazetted"
+ },
+ {
+  "date": "2026-11-15",
+  "name": "Chhath Puja",
+  "kind": "restricted"
+ },
+ {
+  "date": "2026-11-24",
+  "name": "Guru Nanak Jayanti",
+  "kind": "gazetted"
+ },
+ {
+  "date": "2026-11-24",
+  "name": "Guru Tegh Bahadur's Martyrdom Day",
+  "kind": "restricted"
+ },
+ {
+  "date": "2026-12-25",
+  "name": "Christmas Day",
+  "kind": "gazetted"
+ },
+ {
+  "date": "2027-01-26",
+  "name": "Republic Day",
+  "kind": "gazetted"
+ },
+ {
+  "date": "2027-03-10",
+  "name": "Id-ul-Fitr",
+  "kind": "gazetted"
+ },
+ {
+  "date": "2027-03-23",
+  "name": "Holi",
+  "kind": "gazetted"
+ },
+ {
+  "date": "2027-03-26",
+  "name": "Good Friday",
+  "kind": "gazetted"
+ },
+ {
+  "date": "2027-04-15",
+  "name": "Ram Navami",
+  "kind": "gazetted"
+ },
+ {
+  "date": "2027-04-19",
+  "name": "Mahavir Jayanti",
+  "kind": "gazetted"
+ },
+ {
+  "date": "2027-05-17",
+  "name": "Id-ul-Zuha (Bakrid)",
+  "kind": "gazetted"
+ },
+ {
+  "date": "2027-05-20",
+  "name": "Buddha Purnima",
+  "kind": "gazetted"
+ },
+ {
+  "date": "2027-06-16",
+  "name": "Muharram",
+  "kind": "gazetted"
+ },
+ {
+  "date": "2027-08-15",
+  "name": "Independence Day",
+  "kind": "gazetted"
+ },
+ {
+  "date": "2027-08-15",
+  "name": "Milad-un-Nabi",
+  "kind": "gazetted"
+ },
+ {
+  "date": "2027-08-25",
+  "name": "Janmashtami",
+  "kind": "gazetted"
+ },
+ {
+  "date": "2027-10-02",
+  "name": "Gandhi Jayanti",
+  "kind": "gazetted"
+ },
+ {
+  "date": "2027-10-09",
+  "name": "Dussehra",
+  "kind": "gazetted"
+ },
+ {
+  "date": "2027-10-29",
+  "name": "Diwali",
+  "kind": "gazetted"
+ },
+ {
+  "date": "2027-11-14",
+  "name": "Guru Nanak Jayanti",
+  "kind": "gazetted"
+ },
+ {
+  "date": "2027-12-25",
+  "name": "Christmas Day",
+  "kind": "gazetted"
+ },
+ {
+  "date": "2027-01-01",
+  "name": "New Year’s Day",
+  "kind": "restricted"
+ },
+ {
+  "date": "2027-01-14",
+  "name": "Makar Sankranti",
+  "kind": "restricted"
+ },
+ {
+  "date": "2027-01-15",
+  "name": "Pongal / Guru Gobind Singh Jayanti",
+  "kind": "restricted"
+ },
+ {
+  "date": "2027-02-11",
+  "name": "Basant Panchami",
+  "kind": "restricted"
+ },
+ {
+  "date": "2027-02-19",
+  "name": "Shivaji Jayanti",
+  "kind": "restricted"
+ },
+ {
+  "date": "2027-02-20",
+  "name": "Guru Ravidas Jayanti",
+  "kind": "restricted"
+ },
+ {
+  "date": "2027-03-02",
+  "name": "Swami Dayananda Saraswati Jayanti",
+  "kind": "restricted"
+ },
+ {
+  "date": "2027-03-05",
+  "name": "Jamat-ul-Vida",
+  "kind": "restricted"
+ },
+ {
+  "date": "2027-03-06",
+  "name": "Maha Shivratri",
+  "kind": "restricted"
+ },
+ {
+  "date": "2027-03-22",
+  "name": "Holika Dahan",
+  "kind": "restricted"
+ },
+ {
+  "date": "2027-03-28",
+  "name": "Easter Sunday",
+  "kind": "restricted"
+ },
+ {
+  "date": "2027-04-07",
+  "name": "Gudi Padwa / Ugadi / Navratri begins",
+  "kind": "restricted"
+ },
+ {
+  "date": "2027-04-14",
+  "name": "Vaisakhi",
+  "kind": "restricted"
+ },
+ {
+  "date": "2027-04-15",
+  "name": "Bengali New Year / Bahag Bihu",
+  "kind": "restricted"
+ },
+ {
+  "date": "2027-05-09",
+  "name": "Rabindranath Tagore Jayanti",
+  "kind": "restricted"
+ },
+ {
+  "date": "2027-07-05",
+  "name": "Rath Yatra",
+  "kind": "restricted"
+ },
+ {
+  "date": "2027-08-15",
+  "name": "Parsi New Year",
+  "kind": "restricted"
+ },
+ {
+  "date": "2027-08-17",
+  "name": "Raksha Bandhan",
+  "kind": "restricted"
+ },
+ {
+  "date": "2027-09-04",
+  "name": "Ganesh Chaturthi",
+  "kind": "restricted"
+ },
+ {
+  "date": "2027-09-12",
+  "name": "Onam",
+  "kind": "restricted"
+ },
+ {
+  "date": "2027-10-06",
+  "name": "Durga Saptami",
+  "kind": "restricted"
+ },
+ {
+  "date": "2027-10-07",
+  "name": "Durga Ashtami",
+  "kind": "restricted"
+ },
+ {
+  "date": "2027-10-08",
+  "name": "Maha Navami",
+  "kind": "restricted"
+ },
+ {
+  "date": "2027-10-15",
+  "name": "Valmiki Jayanti",
+  "kind": "restricted"
+ },
+ {
+  "date": "2027-10-18",
+  "name": "Karwa Chauth",
+  "kind": "restricted"
+ },
+ {
+  "date": "2027-10-28",
+  "name": "Naraka Chaturdashi",
+  "kind": "restricted"
+ },
+ {
+  "date": "2027-10-30",
+  "name": "Govardhan Puja",
+  "kind": "restricted"
+ },
+ {
+  "date": "2027-10-31",
+  "name": "Bhai Dooj",
+  "kind": "restricted"
+ },
+ {
+  "date": "2027-11-04",
+  "name": "Chhath Puja",
+  "kind": "restricted"
+ },
+ {
+  "date": "2027-11-24",
+  "name": "Guru Tegh Bahadur Martyrdom Day",
+  "kind": "restricted"
+ },
+ {
+  "date": "2027-12-12",
+  "name": "Hazrat Ali Jayanti",
+  "kind": "restricted"
+ },
+ {
+  "date": "2027-12-24",
+  "name": "Christmas Eve",
+  "kind": "restricted"
+ },
+ {
+  "date": "2027-02-20",
+  "name": "Sant Ravidas Jayanti (MP)",
+  "kind": "state"
+ },
+ {
+  "date": "2027-03-06",
+  "name": "Maha Shivratri (MP)",
+  "kind": "state"
+ },
+ {
+  "date": "2027-04-14",
+  "name": "Ambedkar Jayanti (MP)",
+  "kind": "state"
+ },
+ {
+  "date": "2027-05-08",
+  "name": "Parshuram Jayanti (MP)",
+  "kind": "state"
+ }
+]

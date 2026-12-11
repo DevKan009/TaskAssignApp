@@ -1,0 +1,59 @@
+flowchart LR
+  EMP(["Employee (Kanha)"])
+  ER(["Employer (Aryan)"])
+  subgraph SYS["Taskpilot"]
+    direction TB
+    LOGIN("Log in")
+    SWITCH("Switch person")
+    TASK("Create, edit or delete a task")
+    DONE("Mark done or reopen")
+    FILTER("Filter by person")
+    CAL("View month calendar and monthly counts")
+    HOL("See holidays")
+    ADDHOL("Add company holiday")
+    ADDP("Add person")
+    ABS("Mark or unmark absent")
+    IMP("Import WhatsApp chat")
+    TRANS("Transcribe voice notes")
+    FIND("Find tasks in chat")
+    TELL("Tell Taskpilot, text or mic")
+    SUGG("Accept, edit or dismiss suggestions")
+    PRIV("Private conversation log")
+    LOGCALL("Log a call")
+    REDACT("Redact sensitive text")
+    UPL("Upload call recording")
+    LIVE("Record live call")
+    CSV("Import call-log CSV")
+    TRCALL("Transcribe call (speaker-labelled)")
+  end
+  GM(["Gemini (external system)"])
+
+  EMP & ER --- LOGIN
+  EMP & ER --- SWITCH
+  EMP & ER --- TASK
+  EMP & ER --- DONE
+  EMP & ER --- FILTER
+  EMP & ER --- CAL
+  EMP & ER --- HOL
+  EMP & ER --- ADDHOL
+  EMP & ER --- ADDP
+  EMP & ER --- ABS
+  EMP & ER --- IMP
+  EMP & ER --- TRANS
+  EMP & ER --- FIND
+  EMP & ER --- TELL
+  EMP & ER --- SUGG
+  EMP & ER --- PRIV
+  EMP & ER --- LOGCALL
+  EMP & ER --- UPL
+  EMP & ER --- LIVE
+  EMP & ER --- CSV
+
+  FIND -. "«include»" .-> REDACT
+  TELL -. "«include»" .-> REDACT
+  LIVE -. "«include» same pipeline" .-> UPL
+  SUGG -. "«extend» follows" .-> FIND
+  TRANS --- GM
+  FIND --- GM
+  TELL --- GM
+  TRCALL --- GM

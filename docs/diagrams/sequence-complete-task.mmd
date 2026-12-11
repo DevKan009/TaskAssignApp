@@ -1,0 +1,23 @@
+sequenceDiagram
+  autonumber
+  actor U as User
+  participant TR as TaskRow (client)
+  participant SA as toggleTaskAction (actions.ts)
+  participant DB as libSQL (db.ts run)
+  participant RV as revalidatePath("/", "layout")
+  participant CP as CalendarPage (page.tsx)
+  participant MG as MonthGrid
+  U->>TR: click checkbox
+  TR->>TR: setDone(!done) optimistic, dot fills
+  TR->>SA: toggleTaskAction(task.id, true)
+  SA->>SA: requireMe()
+  SA->>DB: UPDATE tasks SET status='done', done_at, done_by, updated_at
+  DB-->>SA: ok
+  SA->>RV: refresh()
+  SA-->>TR: { ok: true }
+  Note over TR: on error the message shows in the row
+  RV->>CP: re-render server components
+  CP->>DB: listTasks, listHolidays, listAbsences, listMessages
+  DB-->>CP: rows
+  CP->>MG: buildMonth(...): done day if toISTDate(done_at) matches
+  MG-->>U: day wash fades to sage, month strip counts update

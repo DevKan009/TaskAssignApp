@@ -1,0 +1,23 @@
+flowchart TD
+  S(["Start"]) --> C["Create task: New task form, day panel quick add, or accepted suggestion<br/>createTaskAction or acceptSuggestionAction"]
+  C --> G["Store status open, given_on, optional due_date"]
+  G --> D1{"due_date set?"}
+  D1 -- "yes" --> P1["Dot drawn on due_date"]
+  D1 -- "no" --> P2["Dot drawn on given_on"]
+  P1 --> O["Open task: filled dot in dot colour"]
+  P2 --> O
+  O --> D2{"Open and due_date before today?"}
+  D2 -- "yes" --> OV["Overdue: same dot with --overdue ring<br/>counted in Overdue segment"]
+  D2 -- "no" --> W["Waiting"]
+  OV --> M
+  W --> M["User ticks the checkbox<br/>toggleTaskAction(id, true)"]
+  M --> DN["status = done, done_at = now, done_by = current person"]
+  DN --> H["Dot becomes hollow ring<br/>day of toISTDate(done_at) turns sage"]
+  H --> D3{"Reopen?"}
+  D3 -- "yes" --> R["toggleTaskAction(id, false)<br/>status = open, done_at and done_by cleared"]
+  R --> D4{"Another task done that day?"}
+  D4 -- "yes" --> K["Day stays sage"]
+  D4 -- "no" --> U["Day returns to normal"]
+  K --> O
+  U --> O
+  D3 -- "no" --> E(["End"])

@@ -1,0 +1,41 @@
+flowchart TB
+  subgraph PHONE["User's phone"]
+    WA["WhatsApp: Export chat (.zip or .txt)"]
+    PB["Phone browser (Taskpilot UI)"]
+  end
+  subgraph LAPTOP["Laptop"]
+    LB["Laptop browser (Taskpilot UI)<br/>client-side: jszip unzip, whatsapp-chat-parser, MediaRecorder"]
+    LBV3["Calls: RecorderProvider, toSpeechChunks (16 kHz WAV), call-log CSV parse"]
+  end
+  subgraph VERCEL["Vercel (Next.js server)"]
+    PROXY["proxy.ts auth guard<br/>checks db_auth and db_who cookies"]
+    PAGES["Pages (server components)<br/>/, /tasks, /inbox, /log, /settings, /login"]
+    ACT["Server actions<br/>actions.ts, chatActions.ts"]
+    RH["Route handlers<br/>/api/messages/known<br/>/api/ai/transcribe<br/>/api/ai/extract<br/>/api/ai/capture<br/>/api/ai/call-chunk"]
+    RED["redact.ts<br/>emails, links, credentials"]
+    GEM["gemini.ts<br/>only module that calls Gemini"]
+  end
+  subgraph STORE["Database"]
+    TURSO[("Turso libSQL (prod)")]
+    SQLITE[("Local SQLite file data/daybook.db (dev)")]
+  end
+  GAPI["Google Gemini API"]
+
+  WA -. "chat export file moved by the user (not a network call)" .-> LB
+  WA -. "export file chosen on phone" .-> PB
+  LB -- "HTTPS: passcode, forms, parsed messages (batches of 500), audio under 4 MB" --> PROXY
+  PB -- "HTTPS: same requests" --> PROXY
+  LBV3 -- "HTTPS: 16 kHz WAV chunks under 4 MB, one at a time" --> PROXY
+  LB --- LBV3
+  PROXY -- "allowed: cookies valid" --> PAGES
+  PROXY --> ACT
+  PROXY --> RH
+  PAGES -- "libSQL queries" --> STORE
+  ACT -- "writes: tasks, absences, messages, suggestions" --> STORE
+  RH -- "reads and writes: messages, suggestions, meta" --> STORE
+  TURSO ~~~ SQLITE
+  RH -- "chat lines, task context (text)" --> RED
+  RED -- "redacted text only" --> GEM
+  RH -- "audio bytes (not redactable), including call chunks" --> GEM
+  GEM -- "HTTPS: generateContent, JSON schema response" --> GAPI
+  GAPI -- "transcripts, task suggestions (JSON)" --> GEM
