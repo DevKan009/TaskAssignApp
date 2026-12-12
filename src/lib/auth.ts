@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { AUTH_COOKIE, WHO_COOKIE, authToken } from "./authhash";
-import { getPerson } from "./queries.ts";
+import { getPersonCached as getPerson } from "./cached.ts";
 import type { Person } from "./types";
 
 export async function isAuthed(): Promise<boolean> {

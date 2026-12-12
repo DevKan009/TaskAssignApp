@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { setAbsentAction } from "@/lib/actions";
 import { longDate } from "@/lib/dates";
 import type { Cell } from "@/lib/calendar";
@@ -38,6 +38,8 @@ export function DayPanel({
   const targetId = employer ? target : me.id;
   const targetAbsent = absences.some((a) => a.person_id === targetId && a.date === cell.date);
   const [pending, start] = useTransition();
+  // A task being added shows in the list at once; the server refresh swaps in the saved one.
+  const [list, addOptimistic] = useOptimistic(tasks, (cur, t: Task) => [...cur, t]);
   const [error, setError] = useState<string | null>(null);
 
   function setAbsent(absent: boolean) {
@@ -61,18 +63,27 @@ export function DayPanel({
 
       <div>
         <h3 className="text-base font-semibold mb-1">Tasks</h3>
-        {tasks.length === 0 ? (
+        {list.length === 0 ? (
           <p className="text-sm text-ink-2 py-2">Nothing on this day.</p>
         ) : (
           <ul>
-            {tasks.map((t) => (
+            {list.map((t) => (
               <TaskRow key={t.id} task={t} people={people} today={today} flush />
             ))}
           </ul>
         )}
       </div>
 
-      <NewTaskForm compact people={people} defaultAssignee={defaultAssignee} dueDate={cell.date} />
+      <NewTaskForm
+        compact
+        people={people}
+        defaultAssignee={defaultAssignee}
+        dueDate={cell.date}
+        onAdd={(t) => {
+          // only if it would still be in this view once the server answers
+          if (viewPersonId === null || t.assignee_id === viewPersonId) addOptimistic(t);
+        }}
+      />
 
       <div className="grid gap-2 border-t border-line pt-3">
         <h3 className="text-base font-semibold">Tell Taskpilot</h3>

@@ -3,7 +3,7 @@ import { NavLinks } from "@/components/NavLinks";
 import { RecorderProvider } from "@/components/RecorderProvider";
 import { switchPersonAction } from "@/lib/actions";
 import { getMe } from "@/lib/auth";
-import { listPeople } from "@/lib/queries.ts";
+import { listPeopleCached as listPeople } from "@/lib/cached.ts";
 
 export const dynamic = "force-dynamic";
 

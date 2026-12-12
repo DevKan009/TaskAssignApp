@@ -7,18 +7,19 @@ import { requireMe } from "@/lib/auth";
 import { buildMonth } from "@/lib/calendar";
 import { gridDays, isMonth, monthTitle, shiftMonth } from "@/lib/dates";
 import { todayIST } from "@/lib/ist.ts";
-import { listHolidays, listMessages, listPeople } from "@/lib/queries.ts";
+import { listPeopleCached as listPeople } from "@/lib/cached.ts";
+import { listHolidays, listMessages } from "@/lib/queries.ts";
 import type { Message } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
 export default async function LogPage({ searchParams }: PageProps<"/log">) {
   const sp = await searchParams;
-  const me = await requireMe();
   const today = todayIST();
   const month = isMonth(sp.m) ? sp.m : today.slice(0, 7);
   const days = gridDays(month);
-  const [holidays, people, messages] = await Promise.all([listHolidays(), listPeople(), listMessages(me.id, days[0], days[days.length - 1])]);
+  const [me, holidays, people] = await Promise.all([requireMe(), listHolidays(), listPeople()]);
+  const messages = await listMessages(me.id, days[0], days[days.length - 1]);
   const byDay: Record<string, Message[]> = {};
   for (const m of messages) (byDay[m.date] ??= []).push(m);
   const { cells } = buildMonth({

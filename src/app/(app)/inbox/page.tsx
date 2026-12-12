@@ -7,13 +7,14 @@ import { aiEnabled } from "@/lib/ai/gemini";
 import { requireMe } from "@/lib/auth";
 import { all } from "@/lib/db.ts";
 import { todayIST } from "@/lib/ist.ts";
-import { listPeople, listPendingSuggestions, listRecentlyAdded } from "@/lib/queries.ts";
+import { listPeopleCached as listPeople } from "@/lib/cached.ts";
+import { listPendingSuggestions, listRecentlyAdded } from "@/lib/queries.ts";
 
 export const dynamic = "force-dynamic";
 
 export default async function InboxPage() {
-  const me = await requireMe();
-  const [people, suggestions, added] = await Promise.all([listPeople(), listPendingSuggestions(me.id), listRecentlyAdded(me.id, 7)]);
+  const [me, people] = await Promise.all([requireMe(), listPeople()]);
+  const [suggestions, added] = await Promise.all([listPendingSuggestions(me.id), listRecentlyAdded(me.id, 7)]);
   const ids = suggestions.filter((s) => s.action === "complete" && s.task_id).map((s) => s.task_id as number);
   const rows = ids.length
     ? await all<{ id: number; title: string }>(`SELECT id, title FROM tasks WHERE id IN (${ids.map(() => "?").join(",")})`, ids)

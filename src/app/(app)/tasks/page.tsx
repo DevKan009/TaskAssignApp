@@ -5,7 +5,8 @@ import { TaskRow } from "@/components/TaskRow";
 import { requireMe } from "@/lib/auth";
 import { dotDate, monthTitle } from "@/lib/dates";
 import { todayIST } from "@/lib/ist.ts";
-import { listPeople, listTasks, resolveWho } from "@/lib/queries.ts";
+import { listPeopleCached as listPeople } from "@/lib/cached.ts";
+import { listTasks, resolveWho } from "@/lib/queries.ts";
 import type { Task } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -18,9 +19,8 @@ const TABS = [
 
 export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
   const sp = await searchParams;
-  const me = await requireMe();
   const today = todayIST();
-  const people = await listPeople();
+  const [me, people] = await Promise.all([requireMe(), listPeople()]);
   const who = resolveWho(typeof sp.who === "string" ? sp.who : undefined, me, people);
   const status = sp.status === "done" || sp.status === "all" ? sp.status : "open";
   const all = await listTasks(who.ids);

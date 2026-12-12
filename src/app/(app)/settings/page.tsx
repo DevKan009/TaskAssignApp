@@ -2,13 +2,13 @@ import { SettingsForms, DeleteHolidayButton } from "@/components/SettingsForms";
 import { aiEnabled, audioChain, ENV_HINT, resolveChain, textChain } from "@/lib/ai/gemini";
 import { requireMe } from "@/lib/auth";
 import { shortDate } from "@/lib/dates";
-import { listHolidays, listPeople } from "@/lib/queries.ts";
+import { listPeopleCached as listPeople } from "@/lib/cached.ts";
+import { listHolidays } from "@/lib/queries.ts";
 
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
-  await requireMe();
-  const [people, holidays] = await Promise.all([listPeople(), listHolidays()]);
+  const [, people, holidays] = await Promise.all([requireMe(), listPeople(), listHolidays()]);
   const company = holidays.filter((h) => h.kind === "company");
 
   return (

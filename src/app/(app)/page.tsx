@@ -8,20 +8,24 @@ import { gridDays } from "@/lib/dates";
 import type { Message } from "@/lib/types";
 import { isMonth } from "@/lib/dates";
 import { todayIST } from "@/lib/ist.ts";
-import { listAbsences, listHolidays, listMessages, listPeople, listTasks, resolveWho } from "@/lib/queries.ts";
+import { listPeopleCached as listPeople } from "@/lib/cached.ts";
+import { listAbsences, listHolidays, listMessages, listTasks, resolveWho } from "@/lib/queries.ts";
 
 export const dynamic = "force-dynamic";
 
 export default async function CalendarPage({ searchParams }: PageProps<"/">) {
   const sp = await searchParams;
-  const me = await requireMe();
   const today = todayIST();
   const month = isMonth(sp.m) ? sp.m : today.slice(0, 7);
-  const people = await listPeople();
-  const who = resolveWho(typeof sp.who === "string" ? sp.who : undefined, me, people);
-  const [tasks, holidays, absences] = await Promise.all([listTasks(who.ids), listHolidays(), listAbsences()]);
   const days = gridDays(month);
-  const messages = await listMessages(me.id, days[0], days[days.length - 1]);
+  const [me, people] = await Promise.all([requireMe(), listPeople()]);
+  const who = resolveWho(typeof sp.who === "string" ? sp.who : undefined, me, people);
+  const [tasks, holidays, absences, messages] = await Promise.all([
+    listTasks(who.ids),
+    listHolidays(),
+    listAbsences(),
+    listMessages(me.id, days[0], days[days.length - 1]),
+  ]);
   const messagesByDay: Record<string, Message[]> = {};
   for (const m of messages) (messagesByDay[m.date] ??= []).push(m);
   const data = buildMonth({
