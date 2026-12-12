@@ -10,6 +10,18 @@ export function normAt(s: string | null | undefined, fallbackDate: string): stri
   const m = v.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})/);
   if (m && !/[zZ]|[+-]\d{2}:\d{2}$/.test(v)) return `${m[1]}T${m[2]}:${m[3]}:00+05:30`;
   if (m) return v;
+  // Day-first "10/12/2026 14:30" or "10-12-2026": everything here is IST, so read it the Indian way.
+  const dm = v.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})(?:[ T,]+(\d{1,2}):(\d{2})\s*([ap]m)?)?/i);
+  if (dm) {
+    const pm = dm[6]?.toLowerCase();
+    const [day, month] = [Number(dm[1]), Number(dm[2])];
+    let hh = Number(dm[4] ?? 12);
+    if (pm) hh = (hh % 12) + (pm === "pm" ? 12 : 0);
+    if (day >= 1 && day <= 31 && month >= 1 && month <= 12 && hh <= 23 && Number(dm[5] ?? 0) <= 59) {
+      const p = (n: string | number) => String(n).padStart(2, "0");
+      return `${dm[3]}-${p(month)}-${p(day)}T${p(hh)}:${dm[5] ?? "00"}:00+05:30`;
+    }
+  }
   const d = v.match(/^\d{4}-\d{2}-\d{2}$/);
   return `${d ? d[0] : fallbackDate}T12:00:00+05:30`;
 }
@@ -44,7 +56,7 @@ export async function loadCtx(ownerId: number, referenceDate: string): Promise<E
 
 const STOP = new Set(["the", "a", "an", "to", "for", "of", "and", "by", "on", "in", "with", "from", "send", "make"]);
 const words = (t: string) => new Set(t.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !STOP.has(w)));
-/** At least half of the shorter title's significant words appear in the other. */
+/** Reworded copies of one title: at least half of the shorter title's words, and at least two of them, are shared. */
 export function similar(a: string, b: string): boolean {
   const [x, y] = [words(a), words(b)];
   const small = x.size <= y.size ? x : y;
@@ -52,7 +64,7 @@ export function similar(a: string, b: string): boolean {
   if (!small.size) return false;
   let shared = 0;
   small.forEach((w) => big.has(w) && shared++);
-  return shared / small.size >= 0.5;
+  return shared >= Math.min(2, small.size) && shared / small.size >= 0.5;
 }
 
 export type TaskInput = {
@@ -70,7 +82,7 @@ export async function insertTask(creatorId: number, t: TaskInput): Promise<numbe
   const now = nowISO();
   const people = await listPeople();
   const assignee = t.assignee_id ?? matchPerson(t.assignee_name, people)?.id ?? creatorId;
-  const source = t.source === "voice" || t.source === "text" ? t.source : "whatsapp";
+  const source = t.source === "voice" || t.source === "text" || t.source === "call" ? t.source : "whatsapp";
   const rs = await run(
     `INSERT INTO tasks(title, notes, assignee_id, created_by, due_date, status, given_on, source, source_ref, created_at, updated_at)
      VALUES (?,?,?,?,?,'open',?,?,?,?,?)`,
@@ -88,26 +100,34 @@ export type Applied = { tasks: Task[]; completions: Suggestion[] };
 export async function applyExtracted(
   ownerId: number,
   ex: Extracted,
-  source: "whatsapp" | "voice" | "text",
+  source: "whatsapp" | "voice" | "text" | "call",
   fallbackDate: string,
+  opts: { capture?: boolean } = {},
 ): Promise<Applied> {
   const tasks = await all<Task>("SELECT id, title, status FROM tasks");
   const seen = await all<Suggestion>("SELECT * FROM suggestions WHERE owner_id=?", [ownerId]);
-  const titles = new Set([...tasks.map((t) => t.title), ...seen.filter((s) => s.action === "create").map((s) => s.title ?? "")].map((t) => t.trim().toLowerCase()));
+  // Only a task that is still open blocks the same title. A finished or removed one can be asked for again
+  // ("Post Instagram reel" every week); rescans are caught below by the message they came from.
+  const titles = new Set(tasks.filter((t) => t.status === "open").map((t) => t.title.trim().toLowerCase()));
   const completing = new Set(seen.filter((s) => s.action === "complete" && s.status !== "dismissed").map((s) => s.task_id));
   const openIds = new Set(tasks.filter((t) => t.status === "open").map((t) => t.id));
   const now = nowISO();
   const taskIds: number[] = [];
   const sugIds: number[] = [];
 
-  const earlier = seen.filter((s) => s.action === "create" && s.evidence_at);
+  // Chat and call scans can run over the same messages again, so an earlier task from the same message blocks a
+  // repeat. A typed or recorded capture is never rescanned: it is always new.
+  const earlier = opts.capture ? [] : seen.filter((s) => s.action === "create" && s.evidence_at);
   for (const c of ex.create) {
     const title = (c.title ?? "").trim().slice(0, 200);
     if (!title || titles.has(title.toLowerCase())) continue;
     const due = /^\d{4}-\d{2}-\d{2}$/.test(c.due_date ?? "") ? c.due_date : null;
     const at = normAt(c.evidence_at, fallbackDate);
-    // Same message, reworded title: the model saw this one before.
-    if (earlier.some((s) => s.evidence_at!.slice(0, 16) === at.slice(0, 16) && similar(s.title ?? "", title))) continue;
+    // Same message, same or reworded title: this one was added or proposed before.
+    const lower = title.toLowerCase();
+    // No usable time from the model means "same message" cannot be told by the minute, so compare titles alone.
+    const timed = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(c.evidence_at ?? "");
+    if (earlier.some((s) => (!timed || s.evidence_at!.slice(0, 16) === at.slice(0, 16)) && ((s.title ?? "").trim().toLowerCase() === lower || similar(s.title ?? "", title)))) continue;
     titles.add(title.toLowerCase());
     const taskId = await insertTask(ownerId, { title, notes: c.notes || null, assignee_name: c.assignee_name || null, due_date: due, evidence_at: at, source });
     await run(

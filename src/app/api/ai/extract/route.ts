@@ -24,23 +24,26 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Bad request." }, { status: 400 });
 
   const today = todayIST();
-  const metaKey = `last_scan:${me.id}`;
-  let from = "";
   const { range } = parsed.data;
-  if (range === "since") from = (await one<{ value: string }>("SELECT value FROM meta WHERE key=?", [metaKey]))?.value ?? "";
-  else if (range !== "all") from = fmtDay(addDays(parseDay(today), -Number(range)));
-
+  // "since" means every message not read by an earlier scan. That is tracked per message (scanned_at), not by a
+  // timestamp, so a voice note transcribed later, an older chat or a call logged for an earlier day is still picked up.
   const rows = await all<Message>(
-    from
-      ? `SELECT * FROM messages WHERE owner_id=? AND ${range === "since" ? "at" : "date"} > ? ORDER BY at`
-      : "SELECT * FROM messages WHERE owner_id=? ORDER BY at",
-    from ? [me.id, range === "since" ? from : fmtDay(addDays(parseDay(from), -1))] : [me.id],
+    range === "since"
+      ? "SELECT * FROM messages WHERE owner_id=? AND scanned_at IS NULL ORDER BY at"
+      : range === "all"
+        ? "SELECT * FROM messages WHERE owner_id=? ORDER BY at"
+        : "SELECT * FROM messages WHERE owner_id=? AND date > ? ORDER BY at",
+    range === "since" || range === "all" ? [me.id] : [me.id, fmtDay(addDays(parseDay(today), -Number(range)))],
   );
-  const usable = rows.filter((m) => m.kind === "text" || m.kind === "call" || (m.kind === "voice" && m.transcript));
+  const usable = rows.filter((m) => m.kind === "text" || (m.kind === "call" && callNote(m)) || (m.kind === "voice" && m.transcript));
+  // Media and system lines, and call entries with nothing but "Incoming call, 3 min", can never hold a task; voice
+  // notes without a transcript stay unscanned until they have one. Recorded calls are read by extractFromCall.
+  const never = rows.filter((m) => m.kind === "media" || m.kind === "system" || (m.kind === "call" && !callNote(m))).map((m) => m.id);
+  if (never.length) await markScanned(never);
   if (!usable.length) return NextResponse.json({ ...(await respond({ tasks: [], completions: [] }, new Set())), scanned: 0 });
 
   const lines = usable.map((m) => {
-    const body = m.kind === "voice" ? `[voice note] ${m.transcript}` : (m.text ?? "");
+    const body = m.kind === "voice" ? `[voice note] ${m.transcript}` : m.kind === "call" ? `[call note] ${callNote(m)}` : (m.text ?? "");
     return `[${m.date} ${m.at.slice(11, 16)}] ${m.author ?? "Unknown"}: ${body.replace(/\n/g, " ")}`;
   });
 
@@ -51,15 +54,27 @@ export async function POST(req: Request) {
       const ex = await extractFromLines(lines.slice(i, i + CHUNK), await loadCtx(me.id, today));
       models.add(ex.model);
       collect(found, await applyExtracted(me.id, ex.result, "whatsapp", today));
+      // Only after this chunk succeeded, so a later failure neither loses nor repeats the earlier chunks.
+      await markScanned(usable.slice(i, i + CHUNK).map((m) => m.id));
     }
   } catch (e) {
     return NextResponse.json({ error: errText(e, found), ...(await respond(found, models)) }, { status: 502 });
   }
-  await run("INSERT INTO meta(key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", [
-    metaKey,
-    rows[rows.length - 1].at,
-  ]);
   return NextResponse.json({ ...(await respond(found, models)), scanned: usable.length });
+}
+
+/** The note typed on a manually logged call ("Call, 5 min. send quote to Ravi"). Other call rows are only labels. */
+function callNote(m: Message): string | null {
+  if (m.kind !== "call" || m.transcript) return null;
+  return m.text?.match(/^Call(?:, \d+ min)?\. ([\s\S]+)$/)?.[1].trim() || null;
+}
+
+async function markScanned(ids: string[]) {
+  const at = new Date().toISOString();
+  for (let i = 0; i < ids.length; i += 500) {
+    const part = ids.slice(i, i + 500);
+    await run(`UPDATE messages SET scanned_at=? WHERE id IN (${part.map(() => "?").join(",")})`, [at, ...part]);
+  }
 }
 
 /** Variant: scan one call's transcript. Lines look like "[mm:ss] Speaker: text". */
@@ -80,7 +95,7 @@ async function extractFromCall(ownerId: number, callId: string) {
     for (let i = 0; i < lines.length; i += CHUNK) {
       const ex = await extractFromLines(lines.slice(i, i + CHUNK), await loadCtx(ownerId, call.date));
       models.add(ex.model);
-      collect(found, await applyExtracted(ownerId, ex.result, "voice", call.date || today));
+      collect(found, await applyExtracted(ownerId, ex.result, "call", call.date || today));
     }
   } catch (e) {
     return NextResponse.json({ error: errText(e, found), ...(await respond(found, models)) }, { status: 502 });

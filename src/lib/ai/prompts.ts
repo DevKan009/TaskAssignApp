@@ -27,15 +27,15 @@ Resolve relative dates ("kal", "tomorrow", "by Friday") against the date of the 
 evidence is the exact source line or lines, verbatim. evidence_at is that message's timestamp as "YYYY-MM-DD HH:mm".
 Today's reference date is ${ctx.referenceDate}.
 
-When a message says an existing open task is finished ("done", "ho gaya", "sent", a file delivered), add it to complete with that task's id. Do not create tasks that duplicate the open tasks, the recently finished tasks or the pending suggestions below.
+When a message says an existing open task is finished ("done", "ho gaya", "sent", a file delivered), add it to complete with that task's id. Do not create tasks that duplicate the open tasks, or that repeat a request already listed below from the same message. A newer message that asks again for work finished before (a recurring job) is a new task.
 
 Current open tasks:
 ${open}
 
-Recently finished tasks (already done, do not create again):
+Recently finished tasks (already done; create one again only if a newer message asks for it afresh):
 ${done}
 
-Already proposed or added before, including ones people removed (do not repeat, even reworded):
+Already proposed or added before, including ones people removed (do not repeat the same request, even reworded):
 ${pending}
 
 Return JSON only.`;

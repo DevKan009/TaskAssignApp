@@ -10,6 +10,7 @@ const SOURCE_TEXT: Record<Task["source"], string> = {
   manual: "",
   whatsapp: "from WhatsApp",
   voice: "from a voice note",
+  call: "from a call",
   text: "from pasted text",
 };
 
@@ -98,7 +99,8 @@ export function TaskRow({ task, people, today, flush }: { task: Task; people: Pe
           <input name="title" defaultValue={task.title} aria-label="Title" className="field" required />
           <textarea name="notes" defaultValue={task.notes ?? ""} aria-label="Notes" placeholder="Notes" rows={2} className="field" />
           <div className="flex flex-wrap gap-2">
-            <select name="assignee_id" defaultValue={task.assignee_id ?? ""} aria-label="Assignee" className="field">
+            <select name="assignee_id" defaultValue={people.some((p) => p.id === task.assignee_id) ? task.assignee_id! : ""} aria-label="Assignee" className="field">
+              {!people.some((p) => p.id === task.assignee_id) && <option value="">Unassigned</option>}
               {people.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}

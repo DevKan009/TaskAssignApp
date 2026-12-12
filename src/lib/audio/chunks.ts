@@ -21,3 +21,10 @@ export async function toSpeechChunks(blob: Blob): Promise<SpeechChunks> {
   buffer = null;
   return { chunks, durationSec };
 }
+
+/** Decode a short recording and re-encode it as one 16 kHz mono WAV. Keep it under about two minutes to stay inside 4 MB. */
+export async function toWav(blob: Blob): Promise<Blob> {
+  const buffer = await new OfflineAudioContext(1, 1, SAMPLE_RATE).decodeAudioData(await blob.arrayBuffer());
+  const mono = downmix(Array.from({ length: buffer.numberOfChannels }, (_, i) => buffer.getChannelData(i)));
+  return new Blob([encodeWav(mono)], { type: "audio/wav" });
+}

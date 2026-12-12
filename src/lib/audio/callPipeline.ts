@@ -46,14 +46,31 @@ export async function runCallPipeline(a: PipelineArgs): Promise<{ id: string; mo
       fd.set("total", String(chunks.length));
       fd.set("participants", JSON.stringify(a.participants));
       fd.set("previousTail", tail.join("\n"));
-      const res = await fetch("/api/ai/call-chunk", { method: "POST", body: fd, signal: a.signal });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) throw new Error(data?.error ?? "Transcription failed. Try again.");
+      // A rate limit or server hiccup on one part should not throw away the parts already done: try that part again.
+      let res: Response | null = null;
+      let data: { error?: string; model?: string; lines: string[] } | null = null;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          res = await fetch("/api/ai/call-chunk", { method: "POST", body: fd, signal: a.signal });
+          data = await res.json().catch(() => null);
+        } catch (e) {
+          if (a.signal.aborted || attempt === 2) throw e;
+          res = null;
+        }
+        if (res?.ok || (res && res.status !== 429 && res.status < 500)) break;
+        if (attempt < 2) await new Promise((r) => setTimeout(r, 3000 * (attempt + 1)));
+      }
+      if (!res?.ok || !data) throw new Error(data?.error ?? "Transcription failed. Try again.");
       if (data.model) used.add(data.model);
       tail = [...tail, ...(data.lines as string[])].slice(-6);
     }
   } catch (e) {
-    if (a.signal.aborted) await discardCallAction(id);
+    // Cancelled or failed: remove the half-written call, so a retry starts clean instead of leaving a second copy.
+    try {
+      await discardCallAction(id);
+    } catch {
+      // the original error is the one worth showing
+    }
     throw a.signal.aborted ? new Error("Cancelled.") : e;
   }
   return { id, model: [...used].join(", ") };

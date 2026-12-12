@@ -1,6 +1,6 @@
 export type Role = "employer" | "employee";
 export type Person = { id: number; name: string; role: Role; created_at: string | null };
-export type TaskSource = "manual" | "whatsapp" | "voice" | "text";
+export type TaskSource = "manual" | "whatsapp" | "voice" | "text" | "call";
 export type Task = {
   id: number;
   title: string;

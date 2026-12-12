@@ -11,11 +11,15 @@ type Ctx = {
   supported: boolean;
   phase: Phase;
   start: () => Promise<void>;
+  /** Transcribe an uploaded or recorded call, then find its tasks. Lives here so it survives switching days. */
+  processCall: (job: CallJob) => Promise<void>;
   /** Shown near the Record button while a recording or its transcription is running. */
   busy: boolean;
 };
 
-const RecorderCtx = createContext<Ctx>({ supported: false, phase: "idle", start: async () => {}, busy: false });
+export type CallJob = { blob: Blob; filename: string | null; at: string; participants: string[]; author: string };
+
+const RecorderCtx = createContext<Ctx>({ supported: false, phase: "idle", start: async () => {}, processCall: async () => {}, busy: false });
 export const useRecorder = () => useContext(RecorderCtx);
 
 const MAX_SEC = 45 * 60;
@@ -36,10 +40,12 @@ export function RecorderProvider({ me, people, children }: { me: Person; people:
   const [error, setError] = useState<string | null>(null);
   const [doneText, setDoneText] = useState("Call saved to the Log.");
   const [doneModels, setDoneModels] = useState("");
+  const [canRetry, setCanRetry] = useState(false);
   const rec = useRef<MediaRecorder | null>(null);
   const cleanup = useRef<(() => void) | null>(null);
   const abort = useRef<AbortController | null>(null);
   const startedAt = useRef<Date>(new Date());
+  const job = useRef<CallJob | null>(null); // kept so a failed run can be retried without recording again
   const tick = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
@@ -49,23 +55,16 @@ export function RecorderProvider({ me, people, children }: { me: Person; people:
     return () => window.removeEventListener("beforeunload", warn);
   }, [phase]);
 
-  const finish = useCallback(
-    async (blob: Blob) => {
+  const processCall = useCallback(
+    async (j: CallJob) => {
+      job.current = j;
+      setCanRetry(false);
+      setError(null);
+      setProgress(null);
       setPhase("processing");
       abort.current = new AbortController();
-      const employers = people.filter((p) => p.role === "employer");
-      const names = [...new Set([me, ...employers].map((p) => p.name))];
-      const other = [me, ...employers].find((p) => p.id !== me.id) ?? me;
       try {
-        const { id, model } = await runCallPipeline({
-          blob,
-          filename: null,
-          at: istWall(startedAt.current),
-          participants: names,
-          author: other.name,
-          signal: abort.current.signal,
-          onProgress: setProgress,
-        });
+        const { id, model } = await runCallPipeline({ ...j, signal: abort.current.signal, onProgress: setProgress });
         // Transcript is saved; now a text model extracts the tasks and adds them.
         setProgress("Extracting tasks from the call…");
         let summary = "Call saved to the Log.";
@@ -87,16 +86,32 @@ export function RecorderProvider({ me, people, children }: { me: Person; people:
           summary = "Call saved. Could not extract tasks; open it in the Log and try again.";
         }
         setDoneText(summary);
+        job.current = null;
         setPhase("done");
         setProgress(null);
         router.refresh();
       } catch (e) {
         setError(e instanceof Error ? e.message : "Could not transcribe the call.");
+        setCanRetry(true);
         setPhase("error");
       }
     },
-    [me, people, router],
+    [router],
   );
+
+  const finish = useCallback(
+    (blob: Blob) => {
+      const employers = people.filter((p) => p.role === "employer");
+      const names = [...new Set([me, ...employers].map((p) => p.name))];
+      const other = [me, ...employers].find((p) => p.id !== me.id) ?? me;
+      return processCall({ blob, filename: null, at: istWall(startedAt.current), participants: names, author: other.name });
+    },
+    [me, people, processCall],
+  );
+
+  const retry = useCallback(() => {
+    if (job.current) void processCall(job.current);
+  }, [processCall]);
 
   const stop = useCallback(() => {
     if (rec.current && rec.current.state !== "inactive") rec.current.stop();
@@ -105,11 +120,24 @@ export function RecorderProvider({ me, people, children }: { me: Person; people:
   const start = useCallback(async () => {
     setError(null);
     setNote(null);
+    // Declared outside the try so a failure part-way (a refused mic after a shared tab) can still release what was opened.
+    let display: MediaStream | null = null;
+    let mic: MediaStream | null = null;
+    let ctx: AudioContext | null = null;
+    let stage: "tab" | "mic" = "tab";
+    const release = () => {
+      if (tick.current) clearInterval(tick.current);
+      tick.current = null;
+      mic?.getTracks().forEach((t) => t.stop());
+      display?.getTracks().forEach((t) => t.stop());
+      if (ctx && ctx.state !== "closed") void ctx.close();
+    };
     try {
-      const display = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+      display = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
       display.getVideoTracks().forEach((t) => t.stop());
-      const mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true } });
-      const ctx = new AudioContext();
+      stage = "mic";
+      mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true } });
+      ctx = new AudioContext();
       const dest = ctx.createMediaStreamDestination();
       ctx.createMediaStreamSource(mic).connect(dest);
       if (display.getAudioTracks().length) ctx.createMediaStreamSource(new MediaStream(display.getAudioTracks())).connect(dest);
@@ -120,15 +148,11 @@ export function RecorderProvider({ me, people, children }: { me: Person; people:
       r.ondataavailable = (e) => e.data.size && parts.push(e.data);
       r.onstop = () => {
         cleanup.current?.();
+        cleanup.current = null;
         const blob = new Blob(parts, { type: r.mimeType || "audio/webm" });
         void finish(blob);
       };
-      cleanup.current = () => {
-        if (tick.current) clearInterval(tick.current);
-        mic.getTracks().forEach((t) => t.stop());
-        display.getTracks().forEach((t) => t.stop());
-        void ctx.close();
-      };
+      cleanup.current = release;
       display.getAudioTracks()[0]?.addEventListener("ended", () => stop());
       startedAt.current = new Date();
       rec.current = r;
@@ -142,20 +166,28 @@ export function RecorderProvider({ me, people, children }: { me: Person; people:
         });
       }, 1000);
     } catch (e) {
-      cleanup.current?.();
-      setError(e instanceof Error && e.name === "NotAllowedError" ? "Recording was not allowed. Try again and choose a tab to share." : "Could not start recording.");
+      release();
+      cleanup.current = null;
+      const denied = e instanceof Error && e.name === "NotAllowedError";
+      setError(
+        denied
+          ? stage === "mic"
+            ? "The microphone was not allowed, so nothing is recording. Allow it and try again."
+            : "Recording was not allowed. Try again and choose a tab to share."
+          : "Could not start recording.",
+      );
       setPhase("error");
     }
   }, [finish, stop]);
 
   const visible = phase !== "idle";
   return (
-    <RecorderCtx.Provider value={{ supported, phase, start, busy: phase === "recording" || phase === "processing" }}>
+    <RecorderCtx.Provider value={{ supported, phase, start, processCall, busy: phase === "recording" || phase === "processing" }}>
       {children}
       {visible && (
         <div
           role="status"
-          className="hidden md:flex fixed bottom-4 right-4 z-50 items-center gap-3 rounded-panel bg-shell text-shell-ink px-4 py-2.5 text-sm max-w-md"
+          className="flex flex-wrap fixed z-50 bottom-[calc(3.5rem+env(safe-area-inset-bottom)+0.5rem)] md:bottom-4 left-4 right-4 md:left-auto items-center gap-3 rounded-panel bg-shell text-shell-ink px-4 py-2.5 text-sm md:max-w-md"
         >
           {phase === "recording" && (
             <>
@@ -190,6 +222,11 @@ export function RecorderProvider({ me, people, children }: { me: Person; people:
           {phase === "error" && (
             <>
               <span>{error}</span>
+              {canRetry && (
+                <button type="button" onClick={retry} className="rounded-md border border-shell-ink/40 px-3 py-1 hover:bg-white/10">
+                  Retry
+                </button>
+              )}
               <button type="button" onClick={() => setPhase("idle")} className="rounded-md border border-shell-ink/40 px-3 py-1 hover:bg-white/10">
                 Dismiss
               </button>

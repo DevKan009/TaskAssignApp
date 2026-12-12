@@ -11,10 +11,14 @@ export async function POST(req: Request) {
   const parsed = z.object({ ids: z.array(z.string().length(40)).max(5000) }).safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Bad request." }, { status: 400 });
   const ids = parsed.data.ids;
-  if (!ids.length) return NextResponse.json({ known: [] });
-  const rows = await all<{ id: string }>(
-    `SELECT id FROM messages WHERE owner_id=? AND id IN (${ids.map(() => "?").join(",")})`,
+  if (!ids.length) return NextResponse.json({ known: [], untranscribed: [] });
+  const rows = await all<{ id: string; kind: string; transcript: string | null }>(
+    `SELECT id, kind, transcript FROM messages WHERE owner_id=? AND id IN (${ids.map(() => "?").join(",")})`,
     [me.id, ...ids],
   );
-  return NextResponse.json({ known: rows.map((r) => r.id) });
+  return NextResponse.json({
+    known: rows.map((r) => r.id),
+    // Voice notes already imported that still have no transcript: the import screen offers to transcribe them.
+    untranscribed: rows.filter((r) => r.kind === "voice" && r.transcript === null).map((r) => r.id),
+  });
 }

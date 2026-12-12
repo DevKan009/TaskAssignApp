@@ -17,3 +17,10 @@ export function todayIST(): string {
 export function nowISO(): string {
   return new Date().toISOString();
 }
+
+const timeFmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+
+/** Current IST wall time as "HH:MM". */
+export function nowTimeIST(): string {
+  return timeFmt.format(new Date());
+}

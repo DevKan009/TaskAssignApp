@@ -1,68 +1,36 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { Mic } from "lucide-react";
-import { istWall, runCallPipeline } from "@/lib/audio/callPipeline";
+import { istWall } from "@/lib/audio/callPipeline";
 import type { Person } from "@/lib/types";
-import { FindCallTasks } from "./FindCallTasks";
-import { ModelLine } from "./ExtractSummary";
 import { useRecorder } from "./RecorderProvider";
 import { NO_KEY_LINE } from "./ExtractSummary";
 
 /** "Add call recording" (upload) and "Record a call" (live). */
 export function CallTools({ date, people, me, aiEnabled }: { date: string; people: Person[]; me: Person; aiEnabled: boolean }) {
-  const router = useRouter();
   const recorder = useRecorder();
   const [open, setOpen] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [time, setTime] = useState("09:00");
   const defaults = [me.id, ...people.filter((p) => p.role === "employer").map((p) => p.id)];
   const [who, setWho] = useState<number[]>([...new Set(defaults)]);
-  const [busy, setBusy] = useState(false);
-  const [progress, setProgress] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [callId, setCallId] = useState<string | null>(null);
-  const [model, setModel] = useState("");
-  const ctl = useRef<AbortController | null>(null);
+  // The work runs in the recorder (it lives in the layout), so switching days does not interrupt it.
+  const busy = recorder.busy;
 
   function pick(f: File | undefined) {
     setFile(f ?? null);
-    setCallId(null);
-    setError(null);
     if (f) {
       const wall = istWall(new Date(f.lastModified));
       setTime(wall.slice(11, 16));
     }
   }
 
-  async function go() {
+  function go() {
     if (!file) return;
-    setError(null);
-    setCallId(null);
-    setBusy(true);
-    ctl.current = new AbortController();
     const names = people.filter((p) => who.includes(p.id)).map((p) => p.name);
     const other = people.find((p) => who.includes(p.id) && p.id !== me.id) ?? me;
-    try {
-      const { id, model } = await runCallPipeline({
-        blob: file,
-        filename: file.name,
-        at: `${date}T${time}:00+05:30`,
-        participants: names,
-        author: other.name,
-        signal: ctl.current.signal,
-        onProgress: setProgress,
-      });
-      setCallId(id);
-      setModel(model);
-      setProgress(null);
-      router.refresh();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not transcribe the recording.");
-    } finally {
-      setBusy(false);
-    }
+    void recorder.processCall({ blob: file, filename: file.name, at: `${date}T${time}:00+05:30`, participants: names, author: other.name });
   }
 
   return (
@@ -120,21 +88,8 @@ export function CallTools({ date, people, me, aiEnabled }: { date: string; peopl
             <button type="button" className="btn btn-primary" disabled={!aiEnabled || !file || busy || !who.length} onClick={go}>
               Transcribe
             </button>
-            {busy && (
-              <button type="button" className="btn" onClick={() => ctl.current?.abort()}>
-                Cancel
-              </button>
-            )}
           </div>
-          {progress && <p className="text-sm text-ink-2">{progress}</p>}
-          {error && <p className="text-sm text-overdue">{error}</p>}
-          {callId && (
-            <div>
-              <p className="text-sm">Transcript saved.</p>
-              <ModelLine models={{ transcribed: model || undefined }} />
-              <FindCallTasks callId={callId} people={people} aiEnabled={aiEnabled} auto />
-            </div>
-          )}
+          {busy && <p className="text-sm text-ink-2">Working on it. Progress shows at the bottom of the screen; you can switch days meanwhile.</p>}
         </div>
       )}
     </div>

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { aiEnabled, extractFromLines, NO_KEY_MESSAGE, transcribe } from "@/lib/ai/gemini";
 import { getMe } from "@/lib/auth";
 import { isDay } from "@/lib/dates";
-import { todayIST } from "@/lib/ist.ts";
+import { nowTimeIST, todayIST } from "@/lib/ist.ts";
 import { applyExtracted, loadCtx, titlesFor } from "@/lib/suggestions.ts";
 
 export const dynamic = "force-dynamic";
@@ -32,10 +32,12 @@ export async function POST(req: Request) {
       if (!text) return NextResponse.json({ tasks: [], completions: [], titles: {}, models, transcript: "" });
     }
     if (!text) return NextResponse.json({ error: "Type or record what you were told first." }, { status: 400 });
-    const lines = text.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => `[${ref} 12:00] ${l}`);
+    // Stamp with the real time of day so two captures on one day are never mistaken for the same message.
+    const stamp = nowTimeIST();
+    const lines = text.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => `[${ref} ${stamp}] ${l}`);
     const ex = await extractFromLines(lines, await loadCtx(me.id, ref));
     models.extracted = ex.model;
-    const { tasks, completions } = await applyExtracted(me.id, ex.result, isAudio ? "voice" : "text", ref);
+    const { tasks, completions } = await applyExtracted(me.id, ex.result, isAudio ? "voice" : "text", ref, { capture: true });
     return NextResponse.json({ tasks, completions, titles: await titlesFor(completions), models, transcript });
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : "Could not extract tasks.", models, transcript }, { status: 502 });

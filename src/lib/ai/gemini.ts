@@ -1,6 +1,8 @@
 // The only module that talks to Gemini. All text is redacted before it leaves.
 import { GoogleGenAI, Type } from "@google/genai";
 import { CAPTURE_PROMPT, TRANSCRIBE_PROMPT, callPrompt, systemPrompt } from "./prompts";
+import { toExtracted } from "./extracted";
+import { resolveModels, type Catalog, type ModelRef } from "./models";
 import { redact } from "./redact";
 
 export type ExtractCtx = {
@@ -43,11 +45,7 @@ const withLegacy = (list: string[]) => {
 export const textChain = () => withLegacy(fromEnv(process.env.GEMINI_TEXT_MODELS, TEXT_DEFAULT));
 export const audioChain = () => withLegacy(fromEnv(process.env.GEMINI_AUDIO_MODELS, AUDIO_DEFAULT));
 
-type ModelRef = { id: string; label: string };
-type Catalog = { id: string; label: string; actions: string[] }[];
 type CatalogGlobal = typeof globalThis & { __taskpilotModels?: { at: number; list: Promise<Catalog> } };
-
-const slug = (s: string) => s.toLowerCase().trim().replace(/^models\//, "").replace(/[^a-z0-9.]+/g, "-").replace(/^-|-$/g, "");
 
 function client() {
   if (!process.env.GEMINI_API_KEY) throw new Error(NO_KEY_MESSAGE);
@@ -77,26 +75,7 @@ function catalog(): Promise<Catalog> {
 
 /** Map chain entries to real model ids. Unknown entries are dropped when the list is available. */
 export async function resolveChain(entries: string[], list?: Catalog): Promise<ModelRef[]> {
-  const cat = list ?? (await catalog());
-  const out: ModelRef[] = [];
-  for (const e of entries) {
-    const s = slug(e);
-    if (!cat.length) {
-      const id = /^gemma-/.test(s) && !/-it$/.test(s) ? `${s}-it` : s;
-      if (!out.some((o) => o.id === id)) out.push({ id, label: e });
-      continue;
-    }
-    const usable = cat.filter((m) => !m.actions.length || m.actions.includes("generateContent"));
-    const hit =
-      usable.find((m) => m.id === e || m.id === s) ??
-      usable.find((m) => slug(m.label) === s) ??
-      usable.find((m) => m.id === `${s}-it`) ??
-      usable.find((m) => slug(m.label).startsWith(s) || m.id.startsWith(s));
-    if (hit && !out.some((o) => o.id === hit.id)) out.push({ id: hit.id, label: hit.label });
-    // An exact API id (no spaces) the list does not show is still tried; a wrong one costs one 404.
-    else if (!hit && !/\s/.test(e) && !out.some((o) => o.id === e)) out.push({ id: e, label: e });
-  }
-  return out;
+  return resolveModels(entries, list ?? (await catalog()));
 }
 
 function statusOf(e: unknown): number | undefined {
@@ -106,34 +85,38 @@ function statusOf(e: unknown): number | undefined {
   return m ? Number(m[1]) : undefined;
 }
 
-/** Bad key or no permission: no other model will do better. */
+/** Bad key: no other model will do better. A 403 / PERMISSION_DENIED is not here: a key may be refused one model
+ * (a preview model, say) and still work with the next one in the chain. */
 function fatal(e: unknown): boolean {
-  const status = statusOf(e);
   const msg = e instanceof Error ? e.message : String(e);
-  return status === 401 || status === 403 || /API key not valid|API_KEY_INVALID|PERMISSION_DENIED/i.test(msg) || msg === NO_KEY_MESSAGE;
+  return statusOf(e) === 401 || /API key not valid|API_KEY_INVALID/i.test(msg) || msg === NO_KEY_MESSAGE;
 }
+
+const denied = (e: unknown) => statusOf(e) === 403 || /PERMISSION_DENIED/i.test(e instanceof Error ? e.message : String(e));
 
 /** Try each model in order; fall through on rate limits, missing models, unsupported features and bad output. */
 export async function withFallback<T>(models: ModelRef[], fn: (m: ModelRef) => Promise<T>): Promise<Run<T>> {
   if (!models.length) throw new Error("None of the configured Gemini models are available for this API key.");
   let last: unknown;
+  let refused: unknown; // if every model fails, a permission error is the reason worth showing
   for (const m of models) {
     try {
       return { result: await fn(m), model: m.label };
     } catch (e) {
       last = e;
+      if (denied(e)) refused = e;
       if (fatal(e)) break;
       console.warn(`[taskpilot] ${m.id} failed (${statusOf(e) ?? "no status"}), trying the next model.`);
     }
   }
-  throw friendly(last);
+  throw friendly(fatal(last) || statusOf(last) === 429 ? last : (refused ?? last));
 }
 
 function friendly(e: unknown): Error {
   const msg = e instanceof Error ? e.message : String(e);
   if (msg === NO_KEY_MESSAGE) return e as Error;
   if (statusOf(e) === 429 || /429|RESOURCE_EXHAUSTED/i.test(msg)) return new Error(RATE_LIMIT_MESSAGE);
-  if (fatal(e)) return new Error("Gemini rejected the API key. Check GEMINI_API_KEY.");
+  if (fatal(e) || denied(e)) return new Error("Gemini rejected the API key or this model is not allowed for it. Check GEMINI_API_KEY and the model list.");
   return new Error("Gemini could not process that. Try again in a moment.");
 }
 
@@ -203,13 +186,6 @@ function safeCtx(ctx: ExtractCtx): ExtractCtx {
     openTasks: ctx.openTasks.map((t) => ({ ...t, title: redact(t.title) })),
     doneTitles: ctx.doneTitles.map(redact),
     pending: ctx.pending.map((s) => ({ ...s, title: s.title ? redact(s.title) : s.title })),
-  };
-}
-
-function toExtracted(raw: Record<string, unknown>): Extracted {
-  return {
-    create: Array.isArray(raw.create) ? (raw.create as Extracted["create"]) : [],
-    complete: Array.isArray(raw.complete) ? (raw.complete as Extracted["complete"]) : [],
   };
 }
 

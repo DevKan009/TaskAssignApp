@@ -48,7 +48,7 @@ export function FindTasks({ aiEnabled, people }: { aiEnabled: boolean; people: P
       </div>
       {!aiEnabled && <p className="text-sm text-ink-2">{NO_KEY_LINE}</p>}
       {error && <p className="text-sm text-overdue">{error}</p>}
-      {result && result.scanned === 0 && !error && <p className="text-sm text-ink-2">No new messages since the last scan.</p>}
+      {result && result.scanned === 0 && !error && <p className="text-sm text-ink-2">{range === "since" ? "No new messages since the last scan." : "No messages to read in that range."}</p>}
       {result && result.scanned !== 0 && <ExtractSummary key={result.tasks.length + ":" + result.completions.length} data={result} people={people} />}
     </div>
   );

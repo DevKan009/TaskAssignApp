@@ -31,8 +31,9 @@ function fail(e: unknown): Result {
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a valid date.");
 const optDay = z.preprocess((v) => (v === "" || v == null ? null : v), day.nullable());
-const optText = z.preprocess((v) => (typeof v === "string" && v.trim() === "" ? null : v), z.string().trim().max(4000).nullable());
+const optText = z.preprocess((v) => (v == null || (typeof v === "string" && v.trim() === "") ? null : v), z.string().trim().max(4000).nullable());
 const id = z.coerce.number().int().positive();
+const optId = z.preprocess((v) => (v == null || v === "" ? null : v), id.nullable());
 
 // ---------- auth ----------
 export async function loginAction(formData: FormData) {
@@ -62,7 +63,7 @@ export async function switchPersonAction() {
 const createSchema = z.object({
   title: z.string().trim().min(1, "Enter a title for the task.").max(200),
   notes: optText,
-  assignee_id: id,
+  assignee_id: optId,
   due_date: optDay,
 });
 
@@ -74,7 +75,7 @@ export async function createTaskAction(formData: FormData): Promise<Result> {
     await run(
       `INSERT INTO tasks(title, notes, assignee_id, created_by, due_date, status, given_on, source, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, 'open', ?, 'manual', ?, ?)`,
-      [v.title, v.notes, v.assignee_id, me.id, v.due_date, todayIST(), now, now],
+      [v.title, v.notes, v.assignee_id ?? me.id, me.id, v.due_date, todayIST(), now, now],
     );
     refresh();
     return { ok: true };
@@ -87,7 +88,7 @@ export async function updateTaskAction(formData: FormData): Promise<Result> {
   try {
     await requireMe();
     const v = createSchema.extend({ id }).parse(Object.fromEntries(formData));
-    await run("UPDATE tasks SET title=?, notes=?, assignee_id=?, due_date=?, updated_at=? WHERE id=?", [
+    await run("UPDATE tasks SET title=?, notes=?, assignee_id=COALESCE(?, assignee_id), due_date=?, updated_at=? WHERE id=?", [
       v.title,
       v.notes,
       v.assignee_id,
